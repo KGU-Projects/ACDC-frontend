@@ -32,6 +32,8 @@ export const uploadRecording = async (id, blob, filename, onProgress) => {
   await putFile(upload, blob, { onProgress })
   return apiPost(`/api/sessions/${id}/recording/complete`, {})
 }
+// 분석이 끝난 녹화 영상 파일 삭제(분석 결과·점수는 유지). 응답은 recordingAvailable=false인 세션이다.
+export const deleteRecordingMedia = (id) => apiRequest(`/api/sessions/${id}/recording/media`, { method: 'DELETE' })
 // 재생·다운로드용 URL. { url, expiresAt, contentType, sizeBytes, fileName, direct }
 export const getRecordingUrl = (id, download = false) =>
   apiGet(`/api/sessions/${id}/recording/url?download=${download}`)

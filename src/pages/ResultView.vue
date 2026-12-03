@@ -86,10 +86,7 @@
       </template>
 
       <!-- 올린 영상은 채점·검토 진행 단계와 무관하게 다시 보고 내려받을 수 있다 -->
-      <section v-if="session.recordingAvailable" class="mt-3 rounded-card border border-line bg-surface p-5 md:p-6" aria-labelledby="result-recording">
-        <h2 id="result-recording" class="mb-3 text-[16px] font-semibold text-ink">면담 영상</h2>
-        <MediaPlayer :key="route.params.id" :fetch-url="(download) => getRecordingUrl(route.params.id, download)" fallback-name="interview" />
-      </section>
+      <RecordingSection v-if="session.recordingAvailable" :key="route.params.id" class="mt-3" :session-id="route.params.id" />
 
       <section v-if="session.scenarioType === 'ROLE_PLAY' && session.turns?.length" class="mt-8">
         <h2 class="mb-3 text-[16px] font-semibold text-ink">대화 기록</h2>
@@ -112,8 +109,8 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
-import { getRecordingUrl, getSession } from '../api/acdc';
-import MediaPlayer from '../components/MediaPlayer.vue';
+import { getSession } from '../api/acdc';
+import RecordingSection from '../components/RecordingSection.vue';
 import { STAGE_LABELS, formatDate, modeLabel, recordingNotice, typeLabel } from '../composables/stage';
 import NonverbalTable from '../components/NonverbalTable.vue';
 import PageHeader from '../components/ui/PageHeader.vue';

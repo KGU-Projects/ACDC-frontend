@@ -96,6 +96,7 @@ src/
 | 서류함 | `PUT /api/sessions/{id}/answer` → `POST /api/sessions/{id}/submit` |
 | 역할수행 | `POST /api/sessions/{id}/turns`(발화 + `inputMode` `VOICE`/`TEXT` → AI 응답), `POST /api/sessions/{id}/emotions`, `POST /api/sessions/{id}/audio-features` → `POST /api/sessions/{id}/submit`(녹화본이 있으면 `{recordingExpected:true}`, 측정한 값이 있으면 `frontendFeatures`) → `POST /api/sessions/{id}/recording/upload-url` → 스토리지로 PUT → `POST /api/sessions/{id}/recording/complete` |
 | 녹화 다시 보기 | `GET /api/sessions/{id}/recording/url?download=false\|true`(세션 응답의 `recordingAvailable`이 true일 때만 표시) |
+| 녹화 삭제 | `DELETE /api/sessions/{id}/recording/media`(분석이 끝난 영상 파일 삭제, 본인·FT, 응답은 `recordingAvailable=false`인 세션). 분석 전이면 서버가 거절하고 화면은 서버 메시지를 그대로 보여줍니다 |
 | 강의 영상 | 전원: `GET /api/lectures`, `GET /api/lectures/{id}`, `GET /api/lectures/{id}/url?download=` / FT: `GET·POST /api/admin/lectures`, `POST /api/admin/lectures/{id}/complete`, `PUT·DELETE /api/admin/lectures/{id}` |
 | 과제 등록(FT) | `POST /api/admin/scenarios/generate`(저장 안 함), `POST /api/admin/scenarios`(비공개 저장), `GET /api/admin/scenarios`, `GET /api/admin/scenarios/{id}`, `POST /api/admin/scenarios/{id}/rubric/generate`(저장 안 함), `PUT /api/admin/scenarios/{id}`(`title`·`timeLimitMinutes`·`body`·`published`) |
 
@@ -136,7 +137,7 @@ src/
 - 영상 URL은 `resolveMediaUrl`(`api/client.js`)을 한 번 거칩니다. local 모드의 URL은 `/api/media/local/{token}` 같은 **상대 경로**라 API 베이스(`apiUrl`)를 붙이고(프론트 출처로 요청이 가면 안 됩니다), R2의 절대 URL은 그대로 씁니다. 업로드·재생 URL 모두 같습니다. 서버가 `upload.headers`에 `ngrok-skip-browser-warning`을 이미 넣어 주면 PUT에서 다시 넣지 않습니다(XHR이 `"true, true"`로 합칩니다). 서버가 영상 요청을 막으면(`MEDIA001~004` 등) 서버 메시지를 그대로 보여 줍니다.
 - `direct=false`(R2 키가 없는 local 모드): URL이 backend(ngrok) 경로라 `ngrok-skip-browser-warning`과 `Authorization` 헤더로 `fetch`해 Blob을 받아 objectURL로 재생·저장합니다.
 - URL은 10~30분 뒤 만료되므로 재생 오류가 나면 한 번 다시 받아 시도합니다.
-- 면담 녹화는 세션 응답의 `recordingAvailable`이 true일 때만 결과 화면(본인)과 FT 검토 화면에 보입니다. 강의 영상 업로드는 MP4·WebM·MOV, 2GB까지 클라이언트에서도 미리 검사하고, 취소하면 만들어 둔 미완료 항목을 지웁니다.
+- 면담 녹화(`components/RecordingSection.vue`)는 세션 응답의 `recordingAvailable`이 true일 때만 결과 화면(본인)과 FT 검토 화면에 보이고, 다운로드 옆의 **영상 삭제**(확인 대화상자 후 호출)로 지울 수 있습니다. 삭제하면 플레이어 대신 안내 문구가 나오고 분석 결과·점수는 유지됩니다. 강의 영상 업로드는 MP4·WebM·MOV, 2GB까지 클라이언트에서도 미리 검사하고, 취소하면 만들어 둔 미완료 항목을 지웁니다.
 
 ### 머리 자세(끄덕임·앞으로 기울임) — 잠정 정의
 

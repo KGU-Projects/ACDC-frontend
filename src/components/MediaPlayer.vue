@@ -20,6 +20,7 @@
     <p v-if="error" class="mt-2 text-[13px] text-negative" role="alert">{{ error }}</p>
     <div class="mt-3 flex flex-wrap items-center gap-2">
       <button type="button" :disabled="downloading" class="h-11 rounded-control btn-2 px-4 text-[14px] font-medium text-ink disabled:opacity-50 md:h-9" @click="download">{{ downloading ? '준비 중...' : '다운로드' }}</button>
+      <slot name="actions" />
       <span v-if="meta" class="text-[12px] text-muted tabular-nums">{{ meta.fileName || '' }}<template v-if="meta.sizeBytes"> · {{ formatSize(meta.sizeBytes) }}</template></span>
     </div>
   </div>

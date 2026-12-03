@@ -60,10 +60,7 @@
           <p v-if="recordingNotice(detail.recordingStatus)" class="text-[13px]" :class="recordingNotice(detail.recordingStatus).tone === 'negative' ? 'text-negative' : 'text-muted'">{{ recordingNotice(detail.recordingStatus).text }}</p>
           <NonverbalTable :features="detail.nonverbalFeatures" />
 
-          <section v-if="detail.recordingAvailable" class="rounded-card border border-line bg-surface p-5" aria-label="면담 영상">
-            <h2 class="mb-3 text-[16px] font-semibold text-ink">면담 영상</h2>
-            <MediaPlayer :key="selectedId" :fetch-url="(download) => getRecordingUrl(selectedId, download)" fallback-name="interview" />
-          </section>
+          <RecordingSection v-if="detail.recordingAvailable" :key="selectedId" :session-id="selectedId" />
 
           <p v-if="detail.evaluationPromptVersion" class="text-[12px] text-muted tabular-nums">평가 프롬프트 v{{ detail.evaluationPromptVersion }}로 채점했습니다.</p>
           <p v-if="!editable" class="text-[13px] text-muted">읽기 전용입니다{{ detail.status === 'SCORED' ? '' : ' (검토 가능한 단계가 아님)' }}.</p>
@@ -109,7 +106,6 @@ import { computed, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import {
   confirmEvaluations,
-  getRecordingUrl,
   getSession,
   listReviewSessions,
   listScenarios,
@@ -118,7 +114,7 @@ import {
 } from '../api/acdc';
 import { getStoredUser } from '../api/auth';
 import { STAGE_LABELS, formatDate, recordingNotice } from '../composables/stage';
-import MediaPlayer from '../components/MediaPlayer.vue';
+import RecordingSection from '../components/RecordingSection.vue';
 import NonverbalTable from '../components/NonverbalTable.vue';
 import PageHeader from '../components/ui/PageHeader.vue';
 import StatusPill from '../components/ui/StatusPill.vue';
