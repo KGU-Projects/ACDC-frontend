@@ -10,11 +10,14 @@ import {
 
 export { clearAuthSession, getStoredUser, saveAuthSession }
 
-export const signup = ({ email, name, password }) =>
-  apiPost('/api/v1/auth/signup', { email, name, password }, { auth: false })
+// 화면에서는 "아이디"(loginId)로 받는다. 요청 본문의 필드명은 아직 `email`로 보낸다:
+// 백엔드가 loginId를 받기 전 배포와도 호환되고, 새 백엔드는 @JsonAlias("email")로 둘 다 받는다.
+// 백엔드 병합·배포가 끝나면 아래 두 곳의 `email: loginId`를 `loginId`로 바꾸면 된다.
+export const signup = ({ loginId, name, password }) =>
+  apiPost('/api/v1/auth/signup', { email: loginId, name, password }, { auth: false })
 
-export const login = ({ email, password }) =>
-  apiPost('/api/v1/auth/login', { email, password }, { auth: false })
+export const login = ({ loginId, password }) =>
+  apiPost('/api/v1/auth/login', { email: loginId, password }, { auth: false })
 
 export const exchangeOAuthCode = (code) =>
   apiPost('/api/v1/auth/oauth/token', { code }, { auth: false })
