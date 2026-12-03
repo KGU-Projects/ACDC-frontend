@@ -1,4 +1,4 @@
-import { apiGet, apiPost, apiPut, apiRequest, apiUpload } from './client'
+import { apiGet, apiPost, apiPut, apiRequest, putFile } from './client'
 
 export const listScenarios = () => apiGet('/api/scenarios')
 
@@ -24,11 +24,27 @@ export const submitSession = (id, { recordingExpected = false, frontendFeatures 
 }
 // 영상 없이 계속하기로 했음을 알려, 서버가 업로드 대기 없이 바로 채점하게 한다.
 export const deleteRecording = (id) => apiRequest(`/api/sessions/${id}/recording`, { method: 'DELETE' })
-export const uploadRecording = (id, blob, filename, onProgress) => {
-  const form = new FormData()
-  form.append('file', blob, filename)
-  return apiUpload(`/api/sessions/${id}/recording`, form, { onProgress })
+// 녹화본 업로드: 업로드 URL 발급 → 브라우저가 스토리지로 직접 PUT(진행률) → 완료 통보.
+// 서버가 인증하는 호출(발급·완료)과 달리 PUT에는 Authorization을 붙이지 않는다.
+export const uploadRecording = async (id, blob, filename, onProgress) => {
+  const contentType = blob.type || (filename.endsWith('.mp4') ? 'video/mp4' : 'video/webm')
+  const upload = await apiPost(`/api/sessions/${id}/recording/upload-url`, { contentType, sizeBytes: blob.size })
+  await putFile(upload, blob, { onProgress })
+  return apiPost(`/api/sessions/${id}/recording/complete`, {})
 }
+// 재생·다운로드용 URL. { url, expiresAt, contentType, sizeBytes, fileName, direct }
+export const getRecordingUrl = (id, download = false) =>
+  apiGet(`/api/sessions/${id}/recording/url?download=${download}`)
+
+// 강의 영상
+export const listLectures = () => apiGet('/api/lectures')
+export const getLecture = (id) => apiGet(`/api/lectures/${id}`)
+export const getLectureUrl = (id, download = false) => apiGet(`/api/lectures/${id}/url?download=${download}`)
+export const listAdminLectures = () => apiGet('/api/admin/lectures')
+export const createLecture = (payload) => apiPost('/api/admin/lectures', payload)
+export const completeLecture = (id) => apiPost(`/api/admin/lectures/${id}/complete`, {})
+export const updateLecture = (id, payload) => apiPut(`/api/admin/lectures/${id}`, payload)
+export const deleteLecture = (id) => apiRequest(`/api/admin/lectures/${id}`, { method: 'DELETE' })
 export const pauseSession = (id) => apiPost(`/api/sessions/${id}/pause`)
 export const resumeSession = (id) => apiPost(`/api/sessions/${id}/resume`)
 export const listReviewSessions = () => apiGet('/api/sessions/review')

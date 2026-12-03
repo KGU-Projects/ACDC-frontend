@@ -91,7 +91,8 @@ const serviceItems = [
   { label: '평가 홈', to: '/home', icon: 'home' },
   { label: '평가 과제', to: '/tasks', icon: 'file' },
   { label: '나의 응시 내역', to: '/records', icon: 'clock', badge: true },
-  { label: '역량 분석 결과', to: '/results', icon: 'chart' }
+  { label: '역량 분석 결과', to: '/results', icon: 'chart' },
+  { label: '강의 영상', to: '/lectures', icon: 'book' }
 ];
 const supportItems = [
   { label: '평가 이용 안내', to: '/guide', icon: 'book' },
@@ -103,7 +104,7 @@ const groups = computed(() => {
     { label: '평가 서비스', items: serviceItems },
     { label: '이용 지원', items: supportItems }
   ];
-  if (user?.role === 'FT') list.push({ label: '운영', items: [{ label: 'FT 검토', to: '/ft/review', icon: 'shield' }, { label: '과제 등록', to: '/admin/scenarios', icon: 'file' }] });
+  if (user?.role === 'FT') list.push({ label: '운영', items: [{ label: 'FT 검토', to: '/ft/review', icon: 'shield' }, { label: '과제 등록', to: '/admin/scenarios', icon: 'file' }, { label: '강의 관리', to: '/admin/lectures', icon: 'clock' }] });
   return list;
 });
 

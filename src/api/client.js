@@ -182,3 +182,54 @@ export const apiUpload = async (path, formData, { onProgress } = {}) => {
   if (body && typeof body === 'object' && 'data' in body) return body.data
   return body
 }
+
+/**
+ * presigned URL 등으로 바이트를 PUT한다(진행률·취소 지원). Authorization은 붙이지 않는다(R2 서명이 깨진다).
+ * upload = { url, method, headers }. headers는 그대로 붙인다. signal이 abort되면 AbortError를 던진다.
+ */
+export const putFile = (upload, blob, { onProgress, signal } = {}) =>
+  new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open(upload.method || 'PUT', upload.url)
+    Object.entries(upload.headers || {}).forEach(([key, value]) => xhr.setRequestHeader(key, value))
+    // 스토리지(R2) 직접 URL에는 붙이지 않는다. backend(ngrok) 경로일 때만 경고 페이지를 건너뛴다.
+    if (isBackendUrl(upload.url)) xhr.setRequestHeader('ngrok-skip-browser-warning', 'true')
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) onProgress?.(event.loaded / event.total)
+    }
+    xhr.onerror = () => reject(new Error('네트워크 오류로 업로드하지 못했습니다.'))
+    xhr.ontimeout = () => reject(new Error('업로드 시간이 초과되었습니다.'))
+    xhr.onabort = () => reject(Object.assign(new Error('업로드를 취소했습니다.'), { name: 'AbortError' }))
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) resolve()
+      else reject(Object.assign(new Error(`업로드 실패 (${xhr.status})`), { status: xhr.status }))
+    }
+    if (signal) {
+      if (signal.aborted) return reject(Object.assign(new Error('업로드를 취소했습니다.'), { name: 'AbortError' }))
+      signal.addEventListener('abort', () => xhr.abort(), { once: true })
+    }
+    xhr.send(blob)
+  })
+
+const isBackendUrl = (url) => {
+  try {
+    const target = new URL(url, window.location.origin)
+    const base = new URL(apiUrl('/'), window.location.origin)
+    return target.origin === base.origin
+  } catch {
+    return false
+  }
+}
+
+/** backend(ngrok) 경로의 영상을 받아 Blob으로 돌려준다. ngrok 경고 페이지를 건너뛰는 헤더와(backend 경로면) 토큰을 붙인다. */
+export const fetchBlob = async (url) => {
+  const token = getAccessToken()
+  const response = await fetch(url, {
+    headers: {
+      'ngrok-skip-browser-warning': 'true',
+      ...(token && isBackendUrl(url) ? { Authorization: `Bearer ${token}` } : {})
+    }
+  })
+  if (!response.ok) throw Object.assign(new Error(`영상을 불러오지 못했습니다. (${response.status})`), { status: response.status })
+  return response.blob()
+}
