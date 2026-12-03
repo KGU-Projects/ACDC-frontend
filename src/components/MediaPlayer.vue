@@ -27,7 +27,7 @@
 
 <script setup>
 import { onBeforeUnmount, ref } from 'vue';
-import { fetchBlob } from '../api/client';
+import { fetchBlob, resolveMediaUrl } from '../api/client';
 import { formatBytes } from '../composables/media';
 
 // 재생 대상이 바뀌면 부모가 :key를 바꿔 새로 만든다.
@@ -56,7 +56,7 @@ const revoke = () => {
 
 // 응답을 브라우저가 쓸 수 있는 주소로 바꾼다. 위 Blob 경로는 objectURL을 만든다.
 const resolveUrl = async (res) => {
-  if (res.direct) return res.url;
+  if (res.direct) return resolveMediaUrl(res.url);
   const blob = await fetchBlob(res.url);
   objectUrl = URL.createObjectURL(blob);
   return objectUrl;
@@ -112,7 +112,7 @@ const download = async () => {
     const res = await props.fetchUrl(true);
     const name = res.fileName || props.fallbackName;
     if (res.direct) {
-      saveAs(res.url, name, true);
+      saveAs(resolveMediaUrl(res.url), name, true);
     } else {
       tempUrl = URL.createObjectURL(await fetchBlob(res.url));
       saveAs(tempUrl, name);

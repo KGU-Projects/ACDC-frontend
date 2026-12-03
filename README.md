@@ -133,6 +133,7 @@ src/
 영상은 브라우저와 스토리지(Cloudflare R2)가 presigned URL로 직접 주고받고, backend는 URL만 발급합니다. 재생 응답은 `{url, expiresAt, contentType, sizeBytes, fileName, direct}`입니다(`components/MediaPlayer.vue`).
 
 - `direct=true`: `url`을 `<video src>`와 다운로드 링크에 그대로 씁니다. 다른 출처 URL에는 `download` 속성이 먹지 않으므로 `download=true`로 받은 URL이 `Content-Disposition: attachment`를 싣고 있어야 저장됩니다(싣지 않으면 앱 화면이 사라지지 않게 새 탭으로 열립니다).
+- 영상 URL은 `resolveMediaUrl`(`api/client.js`)을 한 번 거칩니다. local 모드의 URL은 `/api/media/local/{token}` 같은 **상대 경로**라 API 베이스(`apiUrl`)를 붙이고(프론트 출처로 요청이 가면 안 됩니다), R2의 절대 URL은 그대로 씁니다. 업로드·재생 URL 모두 같습니다. 서버가 `upload.headers`에 `ngrok-skip-browser-warning`을 이미 넣어 주면 PUT에서 다시 넣지 않습니다(XHR이 `"true, true"`로 합칩니다). 서버가 영상 요청을 막으면(`MEDIA001~004` 등) 서버 메시지를 그대로 보여 줍니다.
 - `direct=false`(R2 키가 없는 local 모드): URL이 backend(ngrok) 경로라 `ngrok-skip-browser-warning`과 `Authorization` 헤더로 `fetch`해 Blob을 받아 objectURL로 재생·저장합니다.
 - URL은 10~30분 뒤 만료되므로 재생 오류가 나면 한 번 다시 받아 시도합니다.
 - 면담 녹화는 세션 응답의 `recordingAvailable`이 true일 때만 결과 화면(본인)과 FT 검토 화면에 보입니다. 강의 영상 업로드는 MP4·WebM·MOV, 2GB까지 클라이언트에서도 미리 검사하고, 취소하면 만들어 둔 미완료 항목을 지웁니다.

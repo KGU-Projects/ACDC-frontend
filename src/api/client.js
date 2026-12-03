@@ -190,10 +190,14 @@ export const apiUpload = async (path, formData, { onProgress } = {}) => {
 export const putFile = (upload, blob, { onProgress, signal } = {}) =>
   new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest()
-    xhr.open(upload.method || 'PUT', upload.url)
-    Object.entries(upload.headers || {}).forEach(([key, value]) => xhr.setRequestHeader(key, value))
-    // 스토리지(R2) 직접 URL에는 붙이지 않는다. backend(ngrok) 경로일 때만 경고 페이지를 건너뛴다.
-    if (isBackendUrl(upload.url)) xhr.setRequestHeader('ngrok-skip-browser-warning', 'true')
+    const url = resolveMediaUrl(upload.url)
+    xhr.open(upload.method || 'PUT', url)
+    const headers = upload.headers || {}
+    Object.entries(headers).forEach(([key, value]) => xhr.setRequestHeader(key, value))
+    // 스토리지(R2) 직접 URL에는 붙이지 않는다. backend(ngrok) 경로일 때만 경고 페이지를 건너뛰되,
+    // 서버가 이미 headers에 넣어 줬다면 다시 넣지 않는다(XHR은 같은 헤더를 "true, true"로 합친다).
+    const hasNgrokHeader = Object.keys(headers).some((key) => key.toLowerCase() === 'ngrok-skip-browser-warning')
+    if (isBackendUrl(url) && !hasNgrokHeader) xhr.setRequestHeader('ngrok-skip-browser-warning', 'true')
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable) onProgress?.(event.loaded / event.total)
     }
@@ -202,7 +206,16 @@ export const putFile = (upload, blob, { onProgress, signal } = {}) =>
     xhr.onabort = () => reject(Object.assign(new Error('업로드를 취소했습니다.'), { name: 'AbortError' }))
     xhr.onload = () => {
       if (xhr.status >= 200 && xhr.status < 300) resolve()
-      else reject(Object.assign(new Error(`업로드 실패 (${xhr.status})`), { status: xhr.status }))
+      else {
+        // backend가 막은 경우(MEDIA001~004 등)에는 서버 메시지를 그대로 보여 준다. R2의 XML 오류 본문은 무시한다.
+        let serverMessage = ''
+        try {
+          serverMessage = JSON.parse(xhr.responseText)?.message || ''
+        } catch {
+          // JSON이 아닌 본문
+        }
+        reject(Object.assign(new Error(serverMessage || `업로드 실패 (${xhr.status})`), { status: xhr.status }))
+      }
     }
     if (signal) {
       if (signal.aborted) return reject(Object.assign(new Error('업로드를 취소했습니다.'), { name: 'AbortError' }))
@@ -210,6 +223,12 @@ export const putFile = (upload, blob, { onProgress, signal } = {}) =>
     }
     xhr.send(blob)
   })
+
+/**
+ * 영상 URL을 브라우저가 쓸 수 있는 주소로 만든다. local 모드의 URL은 "/api/media/local/{token}" 같은 상대 경로라
+ * API 베이스를 붙이고(프론트 출처로 가면 안 된다), R2 같은 절대 URL은 그대로 둔다.
+ */
+export const resolveMediaUrl = (url) => (typeof url === 'string' && url.startsWith('/') && !url.startsWith('//') ? apiUrl(url) : url)
 
 const isBackendUrl = (url) => {
   try {
@@ -222,7 +241,8 @@ const isBackendUrl = (url) => {
 }
 
 /** backend(ngrok) 경로의 영상을 받아 Blob으로 돌려준다. ngrok 경고 페이지를 건너뛰는 헤더와(backend 경로면) 토큰을 붙인다. */
-export const fetchBlob = async (url) => {
+export const fetchBlob = async (rawUrl) => {
+  const url = resolveMediaUrl(rawUrl)
   const token = getAccessToken()
   const response = await fetch(url, {
     headers: {
@@ -230,6 +250,10 @@ export const fetchBlob = async (url) => {
       ...(token && isBackendUrl(url) ? { Authorization: `Bearer ${token}` } : {})
     }
   })
-  if (!response.ok) throw Object.assign(new Error(`영상을 불러오지 못했습니다. (${response.status})`), { status: response.status })
+  if (!response.ok) {
+    // 서버의 오류 메시지(MEDIA001~004 등)가 있으면 그대로 보여 준다
+    const body = await response.json().catch(() => null)
+    throw Object.assign(new Error(body?.message || `영상을 불러오지 못했습니다. (${response.status})`), { status: response.status, code: body?.code })
+  }
   return response.blob()
 }
