@@ -19,6 +19,8 @@ Vue 3 + Vite + Vue Router로 만들었고, 백엔드(Spring)의 REST API만 호�
 | `/result/:id` | 역량별 점수·근거·피드백, 비언어 분석 표, 영상 분석 상태, 대화 기록 또는 제출 답안 | 필요 |
 | `/ft/review` | FT 검토: 점수 확정, 결과 공개 시각, 비언어 분석 표 | FT |
 | `/admin/scenarios` | 과제 등록: 원문·PDF로 과제 생성 → 저장 → 채점기준 생성·저장 → 공개 | FT |
+| `/lectures`, `/lectures/:id` | 강의 영상 목록, 상세(플레이어·다운로드). 상세 오른쪽은 이후 "영상 내용 기반 챗봇"이 들어갈 빈 영역 | 필요 |
+| `/admin/lectures` | 강의 관리: 업로드(진행률·취소)·제목/설명 수정·삭제 | FT |
 
 로그인하지 않고 필요 경로에 들어가면 `/login`으로, 로그인한 상태로 `/login`·`/signup`에 들어가면 `/home`으로 이동합니다(`src/router.js`).
 
@@ -92,7 +94,10 @@ src/
 | 재발급·로그아웃·내 정보 | `POST /api/v1/auth/reissue`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me` |
 | 시나리오·세션 | `GET /api/scenarios`, `POST /api/sessions`, `GET /api/sessions`(내 기록), `GET /api/sessions/{id}` |
 | 서류함 | `PUT /api/sessions/{id}/answer` → `POST /api/sessions/{id}/submit` |
-| 역할수행 | `POST /api/sessions/{id}/turns`(발화 + `inputMode` `VOICE`/`TEXT` → AI 응답), `POST /api/sessions/{id}/emotions`, `POST /api/sessions/{id}/audio-features` → `POST /api/sessions/{id}/submit`(녹화본이 있으면 `{recordingExpected:true}`, 측정한 값이 있으면 `frontendFeatures`) → `POST /api/sessions/{id}/recording`(multipart `file`) |
+| 역할수행 | `POST /api/sessions/{id}/turns`(발화 + `inputMode` `VOICE`/`TEXT` → AI 응답), `POST /api/sessions/{id}/emotions`, `POST /api/sessions/{id}/audio-features` → `POST /api/sessions/{id}/submit`(녹화본이 있으면 `{recordingExpected:true}`, 측정한 값이 있으면 `frontendFeatures`) → `POST /api/sessions/{id}/recording/upload-url` → 스토리지로 PUT → `POST /api/sessions/{id}/recording/complete` |
+| 녹화 다시 보기 | `GET /api/sessions/{id}/recording/url?download=false\|true`(세션 응답의 `recordingAvailable`이 true일 때만 표시) |
+| 녹화 삭제 | `DELETE /api/sessions/{id}/recording/media`(분석이 끝난 영상 파일 삭제, 본인·FT, 응답은 `recordingAvailable=false`인 세션). 분석 전이면 서버가 거절하고 화면은 서버 메시지를 그대로 보여줍니다 |
+| 강의 영상 | 전원: `GET /api/lectures`, `GET /api/lectures/{id}`, `GET /api/lectures/{id}/url?download=` / FT: `GET·POST /api/admin/lectures`, `POST /api/admin/lectures/{id}/complete`, `PUT·DELETE /api/admin/lectures/{id}` |
 | 과제 등록(FT) | `POST /api/admin/scenarios/generate`(저장 안 함), `POST /api/admin/scenarios`(비공개 저장), `GET /api/admin/scenarios`, `GET /api/admin/scenarios/{id}`, `POST /api/admin/scenarios/{id}/rubric/generate`(저장 안 함), `PUT /api/admin/scenarios/{id}`(`title`·`timeLimitMinutes`·`body`·`published`) |
 
 토큰은 `localStorage`(`accessToken`, `refreshToken`, `authUser`)에 저장합니다. API 계약 전체는 `backend/README.md`와 Notion 문서를 참고하세요.
@@ -120,9 +125,19 @@ src/
 - 같은 페이지에서 `enterCall`이 다시 불려도 녹화 중이면 새로 시작하지 않습니다. 새로고침이나 권한 재진입으로 녹화가 끊기면 앞부분은 잃습니다.
 - 녹화를 지원하지 않거나 실패해도 면담과 제출은 막지 않습니다(영상 없이 `POST /submit`을 body 없이 보냅니다).
 - 제출 순서: 녹화 종료 대기(Blob 확정) → 음성 특징 flush → `POST /submit`(녹화본이 있으면 `recordingExpected:true`) → 카메라 끄기 → 업로드 → `/submitted`. 제출을 먼저 하므로 업로드가 길어도 시간 만료로 끊기지 않습니다(서버는 제출 뒤 10분까지 기다립니다).
-- 업로드(`apiUpload`, XHR)는 진행률과 "창을 닫지 마세요"를 보여주고 `beforeunload` 경고를 겁니다. `Content-Type`은 직접 지정하지 않으며, 401이면 토큰을 재발급해 한 번 재시도합니다. 실패하면 **다시 업로드** 또는 **영상 없이 계속**을 고를 수 있습니다. 후자는 `DELETE /api/sessions/{id}/recording`을 호출해 서버가 업로드 대기(최대 10분) 없이 바로 채점하게 한 뒤 이동합니다(호출이 실패해도 이동은 막지 않습니다). Blob은 업로드가 끝나거나 포기할 때까지 메모리에 둡니다.
+- 업로드는 ① `POST /recording/upload-url`(`{contentType,sizeBytes}`)로 `{url,method,headers}`를 받고 ② XHR로 그 URL에 바이트를 PUT(`putFile`, 진행률)한 뒤 ③ `POST /recording/complete`를 부릅니다. PUT에는 `Authorization`을 붙이지 않고(R2 서명이 깨짐) 받은 `headers`를 그대로 붙입니다. 진행률과 "창을 닫지 마세요"를 보여주고 `beforeunload` 경고를 겁니다. 실패하면 **다시 업로드** 또는 **영상 없이 계속**을 고를 수 있습니다. 후자는 `DELETE /api/sessions/{id}/recording`을 호출해 서버가 업로드 대기(최대 10분) 없이 바로 채점하게 한 뒤 이동합니다(호출이 실패해도 이동은 막지 않습니다). Blob은 업로드가 끝나거나 포기할 때까지 메모리에 둡니다.
 - 세션의 `recordingStatus`(`AWAITING_UPLOAD`·`UPLOADED`·`ANALYZING`·`DONE`·`FAILED`)에 따라 제출 완료·응시 내역·결과 화면에 "영상 분석 중", "영상 분석 실패(영상 없이 채점)"를 보여줍니다.
 - 결과 응답의 `nonverbalFeatures`는 결과 화면과 FT 검토 화면에 표로 보여줍니다(`NonverbalTable`). 항목 이름은 `composables/stage.js`의 `NONVERBAL_LABELS`에 있고, 모르는 키는 이름과 값만 보여주며 좋고 나쁨은 해석하지 않습니다.
+
+### 영상 재생·다운로드(녹화 다시 보기, 강의 영상)
+
+영상은 브라우저와 스토리지(Cloudflare R2)가 presigned URL로 직접 주고받고, backend는 URL만 발급합니다. 재생 응답은 `{url, expiresAt, contentType, sizeBytes, fileName, direct}`입니다(`components/MediaPlayer.vue`).
+
+- `direct=true`: `url`을 `<video src>`와 다운로드 링크에 그대로 씁니다. 다른 출처 URL에는 `download` 속성이 먹지 않으므로 `download=true`로 받은 URL이 `Content-Disposition: attachment`를 싣고 있어야 저장됩니다(싣지 않으면 앱 화면이 사라지지 않게 새 탭으로 열립니다).
+- 영상 URL은 `resolveMediaUrl`(`api/client.js`)을 한 번 거칩니다. local 모드의 URL은 `/api/media/local/{token}` 같은 **상대 경로**라 API 베이스(`apiUrl`)를 붙이고(프론트 출처로 요청이 가면 안 됩니다), R2의 절대 URL은 그대로 씁니다. 업로드·재생 URL 모두 같습니다. 서버가 `upload.headers`에 `ngrok-skip-browser-warning`을 이미 넣어 주면 PUT에서 다시 넣지 않습니다(XHR이 `"true, true"`로 합칩니다). 서버가 영상 요청을 막으면(`MEDIA001~004` 등) 서버 메시지를 그대로 보여 줍니다.
+- `direct=false`(R2 키가 없는 local 모드): URL이 backend(ngrok) 경로라 `ngrok-skip-browser-warning`과 `Authorization` 헤더로 `fetch`해 Blob을 받아 objectURL로 재생·저장합니다.
+- URL은 10~30분 뒤 만료되므로 재생 오류가 나면 한 번 다시 받아 시도합니다.
+- 면담 녹화(`components/RecordingSection.vue`)는 세션 응답의 `recordingAvailable`이 true일 때만 결과 화면(본인)과 FT 검토 화면에 보이고, 다운로드 옆의 **영상 삭제**(확인 대화상자 후 호출)로 지울 수 있습니다. 삭제하면 플레이어 대신 안내 문구가 나오고 분석 결과·점수는 유지됩니다. 강의 영상 업로드는 MP4·WebM·MOV, 2GB까지 클라이언트에서도 미리 검사하고, 취소하면 만들어 둔 미완료 항목을 지웁니다.
 
 ### 머리 자세(끄덕임·앞으로 기울임) — 잠정 정의
 

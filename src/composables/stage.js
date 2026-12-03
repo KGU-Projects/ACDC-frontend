@@ -12,6 +12,9 @@ export const isSubmittedStage = (stage) => stage !== 'IN_PROGRESS'
 
 export const canOpenResult = (stage) => stage === 'RESULT_READY'
 
+// 결과 화면(/result/:id)에 들어갈 수 있는 세션: 결과가 공개됐거나, 올린 면담 영상을 다시 볼 수 있을 때(채점 중이어도 가능).
+export const canOpenSession = (s) => canOpenResult(s.stage) || Boolean(s.recordingAvailable)
+
 // 채점이 진행 중이라 상태가 바뀔 수 있는 단계. 홈 화면이 주기적으로 다시 불러온다.
 const POLLING_STAGES = ['WAITING', 'AI_SCORING', 'FT_REVIEW', 'RESULT_PENDING']
 export const isPolling = (stage) => POLLING_STAGES.includes(stage)

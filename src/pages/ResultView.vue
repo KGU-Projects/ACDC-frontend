@@ -58,6 +58,7 @@
         <p v-if="recording?.tone === 'negative'" class="mt-3 rounded-card border border-line bg-surface px-5 py-3 text-[13px] text-negative">{{ recording.text }}</p>
         <NonverbalTable class="mt-3" :features="session.nonverbalFeatures" />
 
+
         <h2 class="mb-3 mt-8 text-[16px] font-semibold text-ink">역량별 피드백</h2>
         <div class="space-y-3">
           <article v-for="e in session.evaluations" :id="`comp-${slug(e.competency)}`" :key="e.competency" class="scroll-mt-24 rounded-card border border-line bg-surface p-5 md:p-6">
@@ -84,6 +85,9 @@
         </div>
       </template>
 
+      <!-- 올린 영상은 채점·검토 진행 단계와 무관하게 다시 보고 내려받을 수 있다 -->
+      <RecordingSection v-if="session.recordingAvailable" :key="route.params.id" class="mt-3" :session-id="route.params.id" />
+
       <section v-if="session.scenarioType === 'ROLE_PLAY' && session.turns?.length" class="mt-8">
         <h2 class="mb-3 text-[16px] font-semibold text-ink">대화 기록</h2>
         <ul class="space-y-3 rounded-card border border-line bg-surface p-4 sm:p-5">
@@ -106,6 +110,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { getSession } from '../api/acdc';
+import RecordingSection from '../components/RecordingSection.vue';
 import { STAGE_LABELS, formatDate, modeLabel, recordingNotice, typeLabel } from '../composables/stage';
 import NonverbalTable from '../components/NonverbalTable.vue';
 import PageHeader from '../components/ui/PageHeader.vue';
