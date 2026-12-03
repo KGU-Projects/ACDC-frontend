@@ -129,6 +129,17 @@ src/
 - 세션의 `recordingStatus`(`AWAITING_UPLOAD`·`UPLOADED`·`ANALYZING`·`DONE`·`FAILED`)에 따라 제출 완료·응시 내역·결과 화면에 "영상 분석 중", "영상 분석 실패(영상 없이 채점)"를 보여줍니다.
 - 결과 응답의 `nonverbalFeatures`는 결과 화면과 FT 검토 화면에 표로 보여줍니다(`NonverbalTable`). 항목 이름은 `composables/stage.js`의 `NONVERBAL_LABELS`에 있고, 모르는 키는 이름과 값만 보여주며 좋고 나쁨은 해석하지 않습니다.
 
+### 업로드 매니저(페이지를 이동해도 이어지는 업로드)
+
+강의·녹화 업로드는 컴포넌트가 아니라 앱 전역 매니저(`src/composables/uploadManager.js`, 싱글턴은 `useUploads.js`)가 맡는다.
+
+- 페이지를 이동하거나 탭·창을 전환해도 취소하지 않는다. 취소는 사용자가 취소 버튼을 눌렀을 때만이며, 강의는 미완료 항목을 삭제한다.
+- 업로드가 진행 중인 동안 `beforeunload` 경고를 전역으로 유지하고, 오른쪽 아래 `UploadTray`(AppShell·FocusLayout)에 진행률·다시 시도·취소를 보여 준다.
+- 네트워크 오류·시간 초과·5xx는 지수 백오프(1·2·4초)로 3회 재시도한다. 재시도 전에 탭이 숨겨졌거나 오프라인이면 `visibilitychange`/`online`을 기다린다.
+- 업로드 응답에 `multipart: { uploadId, partSize, partCount }`가 있으면 파트로 나눠 3개씩 올린다(바이트 기준 진행률). 파트 단위로 재시도하고 오프라인 대기는 실패로 치지 않으며, 403·만료 URL은 파트 URL을 다시 발급받는다. 재시도·수동 "다시 시도"는 `GET .../parts`로 올라간 파트를 건너뛴다. `multipart`가 null(local)이면 단일 PUT이다.
+- 단일 PUT 강의는 새 URL을 받을 API가 없어 같은 URL로만 재시도하고, 발급 60분이 가까우면 실패로 표시한다. 녹화는 재시도마다 upload-url을 다시 받는다.
+- 테스트: `npm test`(Node 내장 러너, 의존성 추가 없음).
+
 ### 영상 재생·다운로드(녹화 다시 보기, 강의 영상)
 
 영상은 브라우저와 스토리지(Cloudflare R2)가 presigned URL로 직접 주고받고, backend는 URL만 발급합니다. 재생 응답은 `{url, expiresAt, contentType, sizeBytes, fileName, direct}`입니다(`components/MediaPlayer.vue`).

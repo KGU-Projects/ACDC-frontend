@@ -146,7 +146,8 @@ import { useHeadPose } from '../composables/useHeadPose';
 import { useInterviewRecorder } from '../composables/useInterviewRecorder';
 import { useMediaCapture } from '../composables/useMediaCapture';
 import { useRoute, useRouter } from 'vue-router';
-import { deleteRecording, getSession, sendTurn, startCall as startCallApi, startPrep, submitSession, uploadRecording } from '../api/acdc';
+import { deleteRecording, getSession, sendTurn, startCall as startCallApi, startPrep, submitSession } from '../api/acdc';
+import { useUploads } from '../composables/useUploads';
 import { useCountdown } from '../composables/useCountdown';
 
 const route = useRoute();
@@ -182,14 +183,13 @@ const recorder = useInterviewRecorder();
 let speakingTimer = null;
 
 // 제출 뒤 녹화본 업로드. Blob은 업로드가 끝나거나 포기할 때까지 들고 있는다(카메라는 제출 직후 끈다).
-const uploadProgress = ref(0);
-const uploadFailed = ref(false);
-const uploadError = ref('');
-let pendingRecording = null;
-const warnBeforeUnload = (event) => {
-  event.preventDefault();
-  event.returnValue = '';
-};
+// 업로드는 전역 업로드 매니저가 맡아 이 화면을 떠나도 이어진다. 여기서는 그 상태를 읽어 보여 줄 뿐이다.
+const uploads = useUploads();
+const uploadTask = ref(null);
+const uploadProgress = computed(() => uploadTask.value?.progress ?? 0);
+const uploadFailed = computed(() => uploadTask.value?.status === 'failed');
+const uploadError = computed(() => uploadTask.value?.error || '영상을 업로드하지 못했습니다.');
+let mounted = true;
 
 const emotionName = (value) => EMOTION_LABELS[value] || value;
 
@@ -418,8 +418,9 @@ const submit = async () => {
     await submitSession(sessionId, { recordingExpected: Boolean(recording), frontendFeatures });
     stopCapture();
     if (recording) {
-      pendingRecording = recording;
-      await uploadPending(true);
+      uploadTask.value = uploads.startRecording(sessionId, recording.blob, recording.filename);
+      phase.value = 'upload';
+      await waitUpload();
     } else {
       goSubmitted();
     }
@@ -434,30 +435,26 @@ const goSubmitted = () => {
 };
 
 // 제출이 끝난 뒤 녹화본을 올린다. 실패해도 제출은 유효하므로 다시 올리거나 영상 없이 계속할 수 있다.
-const uploadPending = async (first = false) => {
-  if (!pendingRecording) return goSubmitted();
-  if (first === true) phase.value = 'upload';
-  uploadFailed.value = false;
-  uploadError.value = '';
-  uploadProgress.value = 0;
-  window.addEventListener('beforeunload', warnBeforeUnload);
-  try {
-    await uploadRecording(sessionId, pendingRecording.blob, pendingRecording.filename, (ratio) => {
-      uploadProgress.value = ratio;
-    });
-    pendingRecording = null;
+// 이 화면이 아직 떠 있을 때만 완료 후 이동한다(떠난 뒤에는 매니저가 혼자 끝까지 올리고 complete를 호출한다).
+const waitUpload = async () => {
+  const task = uploadTask.value;
+  if (!task) return goSubmitted();
+  await task.promise;
+  if (task.status === 'done') {
     recorder.discard();
-    window.removeEventListener('beforeunload', warnBeforeUnload);
-    goSubmitted();
-  } catch (error) {
-    window.removeEventListener('beforeunload', warnBeforeUnload);
-    uploadFailed.value = true;
-    uploadError.value = error.message || '영상을 업로드하지 못했습니다.';
+    if (mounted) goSubmitted();
   }
 };
 
+const uploadPending = () => {
+  if (!uploadTask.value) return goSubmitted();
+  uploads.retry(uploadTask.value.id); // 끝난 단계·파트는 건너뛰고 이어 올린다
+  return waitUpload();
+};
+
 const skipUpload = async () => {
-  pendingRecording = null;
+  if (uploadTask.value) await uploads.cancel(uploadTask.value.id);
+  uploadTask.value = null;
   recorder.discard();
   try {
     await deleteRecording(sessionId); // 서버가 업로드를 기다리지 않고 바로 채점하게 한다
@@ -506,7 +503,7 @@ onBeforeUnmount(() => {
   recognition?.abort();
   clearTimeout(speakingTimer);
   clearTimeout(expiryRetryTimer);
-  window.removeEventListener('beforeunload', warnBeforeUnload);
+  mounted = false;
   recorder.discard();
   stopCapture();
 });
