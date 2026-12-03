@@ -8,8 +8,8 @@
 
         <form class="mt-6" @submit.prevent="handleLogin">
           <div class="mb-4">
-            <label for="email" class="field-label">이메일</label>
-            <input v-model="email" type="email" id="email" class="field-input" autocomplete="email" :disabled="isSubmitting" required>
+            <label for="loginId" class="field-label">아이디</label>
+            <input v-model="loginId" type="text" id="loginId" class="field-input" autocomplete="username" autocapitalize="none" spellcheck="false" :disabled="isSubmitting" required>
           </div>
 
           <div class="mb-5">
@@ -50,16 +50,22 @@ import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import BrandMark from '../components/ui/BrandMark.vue';
 import { getGoogleOAuthUrl, login, saveAuthSession } from '../api/auth';
+import { normalizeLoginId, validateLoginId } from '../composables/loginId';
 
-const email = ref('');
+const loginId = ref('');
 const password = ref('');
 const isSubmitting = ref(false);
 const errorMessage = ref('');
-const router = useRouter(); 
+const router = useRouter();
 
 const handleLogin = async () => {
-    if (!email.value || !password.value) {
-        errorMessage.value = '이메일과 비밀번호를 모두 입력해주세요.';
+    if (!loginId.value.trim() || !password.value) {
+        errorMessage.value = '아이디와 비밀번호를 모두 입력해주세요.';
+        return;
+    }
+    const idError = validateLoginId(loginId.value);
+    if (idError) {
+        errorMessage.value = idError;
         return;
     }
 
@@ -68,7 +74,7 @@ const handleLogin = async () => {
 
     try {
         const authData = await login({
-            email: email.value,
+            loginId: normalizeLoginId(loginId.value),
             password: password.value
         });
 

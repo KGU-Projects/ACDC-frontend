@@ -13,8 +13,9 @@
           </div>
 
           <div class="mb-4">
-            <label for="email" class="field-label">이메일</label>
-            <input v-model="email" type="email" id="email" class="field-input" autocomplete="email" :disabled="isSubmitting" required>
+            <label for="loginId" class="field-label">아이디</label>
+            <input v-model="loginId" type="text" id="loginId" class="field-input" autocomplete="username" autocapitalize="none" spellcheck="false" :disabled="isSubmitting" required>
+            <p class="field-hint">3~100자, 영문·숫자와 . _ @ + - 사용 가능 (이메일도 가능)</p>
           </div>
 
           <div class="mb-4">
@@ -68,10 +69,11 @@ import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import BrandMark from '../components/ui/BrandMark.vue';
 import { getGoogleOAuthUrl, saveAuthSession, signup } from '../api/auth';
+import { normalizeLoginId, validateLoginId } from '../composables/loginId';
 
 // 입력 변수들 준비
 const name = ref('');
-const email = ref('');
+const loginId = ref('');
 const password = ref('');
 const passwordConfirm = ref('');
 const terms = ref(false);
@@ -83,6 +85,12 @@ const router = useRouter();
 // 회원가입 버튼 눌렀을 때
 const handleSignup = async () => {
     errorMessage.value = '';
+
+    const idError = validateLoginId(loginId.value);
+    if (idError) {
+        errorMessage.value = idError;
+        return;
+    }
 
     // 1. 비밀번호가 서로 같은지 검사
     if (password.value !== passwordConfirm.value) {
@@ -100,7 +108,7 @@ const handleSignup = async () => {
     try {
         const authData = await signup({
             name: name.value,
-            email: email.value,
+            loginId: normalizeLoginId(loginId.value),
             password: password.value
         });
 
