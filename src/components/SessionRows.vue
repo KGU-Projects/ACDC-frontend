@@ -27,11 +27,11 @@
 <script setup>
 import AppIcon from './ui/AppIcon.vue';
 import StageTrack from './ui/StageTrack.vue';
-import { canOpenResult, formatDate, modeLabel, recordingNotice, stageLabel, typeLabel } from '../composables/stage';
+import { canOpenSession, formatDate, modeLabel, recordingNotice, stageLabel, typeLabel } from '../composables/stage';
 
 defineProps({ sessions: { type: Array, required: true } });
 const emit = defineEmits(['open']);
 
-const clickable = (s) => s.stage === 'IN_PROGRESS' || canOpenResult(s.stage);
+const clickable = (s) => s.stage === 'IN_PROGRESS' || canOpenSession(s);
 const stageInk = (stage) => (stage === 'FAILED' || stage === 'ABORTED' ? 'text-negative' : 'text-ink');
 </script>
