@@ -6,17 +6,6 @@
       </template>
     </PageHeader>
 
-    <!-- 저장 공간 사용량(R2일 때만) -->
-    <section v-if="showUsage" class="mb-3 rounded-card border border-line bg-surface p-5" aria-labelledby="storage-usage-title">
-      <h2 id="storage-usage-title" class="mb-2 text-[16px] font-semibold text-ink">저장 공간</h2>
-      <div class="mb-2 flex h-2 overflow-hidden rounded-chip bg-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="usedPercent" aria-label="저장 공간 사용률">
-        <div class="h-full bg-accent" :style="{ width: `${usedPercent}%` }"></div>
-        <div v-if="reservedPercent" class="h-full" :style="{ width: `${reservedPercent}%`, background: 'var(--pill-warning-fg)' }"></div>
-      </div>
-      <p class="text-[13px] tabular-nums text-ink">사용 {{ formatBytes(usage.usedBytes) }} / {{ formatBytes(usage.quotaBytes) }} · 남은 {{ formatBytes(usage.remainingBytes) }}</p>
-      <p v-if="usage.reservedBytes > 0" class="mt-1 text-[12px] tabular-nums text-muted">업로드 진행 중 예약분 {{ formatBytes(usage.reservedBytes) }}</p>
-    </section>
-
     <!-- 업로드 -->
     <section class="mb-3 rounded-card border border-line bg-surface p-5" aria-labelledby="lecture-upload-title">
       <h2 id="lecture-upload-title" class="mb-3 text-[16px] font-semibold text-ink">새 강의 업로드</h2>
@@ -35,7 +24,7 @@
           <label for="lecture-file" class="mb-1 block text-[13px] font-medium text-ink">영상 파일 (MP4·WebM·MOV, 최대 2GB)</label>
           <input id="lecture-file" ref="fileInput" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" class="block w-full text-[13px] text-muted file:mr-3 file:h-9 file:rounded-control file:border-0 file:bg-secondary file:px-3 file:text-[13px] file:font-medium file:text-ink" @change="onFile" />
           <p v-if="form.file" class="mt-2 text-[12px] text-muted tabular-nums">{{ form.file.name }} · {{ formatBytes(form.file.size) }}</p>
-          <p v-if="fileError || sizeError" class="mt-2 text-[13px] text-negative" role="alert">{{ fileError || sizeError }}</p>
+          <p v-if="fileError" class="mt-2 text-[13px] text-negative" role="alert">{{ fileError }}</p>
         </div>
       </div>
 
@@ -105,7 +94,7 @@
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
-import { deleteLecture, getMediaUsage, listAdminLectures, updateLecture } from '../api/acdc';
+import { deleteLecture, listAdminLectures, updateLecture } from '../api/acdc';
 import { useUploads } from '../composables/useUploads';
 import { contentTypeOf, formatBytes, validateLectureFile } from '../composables/media';
 import { formatDate } from '../composables/stage';
@@ -123,21 +112,7 @@ const showMessage = (text, isError = false) => {
   messageError.value = isError;
 };
 
-// 사용량: local 저장소이거나 조회에 실패하면 막대를 숨기고 업로드 전 용량 검사도 하지 않는다(서버가 최종 판단)
-const usage = ref(null);
-const showUsage = computed(() => Boolean(usage.value && usage.value.storage !== 'local' && usage.value.quotaBytes > 0));
-const usedPercent = computed(() => (showUsage.value ? Math.min(100, (usage.value.usedBytes / usage.value.quotaBytes) * 100) : 0));
-const reservedPercent = computed(() => (showUsage.value ? Math.min(100 - usedPercent.value, (usage.value.reservedBytes / usage.value.quotaBytes) * 100) : 0));
-const loadUsage = async () => {
-  try {
-    usage.value = await getMediaUsage();
-  } catch {
-    usage.value = null;
-  }
-};
-
 const load = async () => {
-  loadUsage();
   try {
     lectures.value = (await listAdminLectures()) || [];
     listError.value = '';
@@ -154,10 +129,7 @@ const fileInput = ref(null);
 const form = reactive({ title: '', description: '', file: null });
 const fileError = ref('');
 const started = ref(false);
-const sizeError = computed(() =>
-  showUsage.value && form.file && form.file.size > usage.value.remainingBytes ? `남은 용량(${formatBytes(usage.value.remainingBytes)})보다 큽니다.` : ''
-);
-const canUpload = computed(() => Boolean(form.title.trim() && form.file && !fileError.value && !sizeError.value));
+const canUpload = computed(() => Boolean(form.title.trim() && form.file && !fileError.value));
 
 const onFile = (event) => {
   const file = event.target.files?.[0] || null;

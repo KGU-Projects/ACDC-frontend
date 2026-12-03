@@ -47,8 +47,6 @@ export const getRecordingUrl = (id, download = false) =>
 export const listLectures = () => apiGet('/api/lectures')
 export const getLecture = (id) => apiGet(`/api/lectures/${id}`)
 export const getLectureUrl = (id, download = false) => apiGet(`/api/lectures/${id}/url?download=${download}`)
-// R2 사용량. { storage, usedBytes, reservedBytes, quotaBytes, remainingBytes }. storage가 local이면 한도를 표시하지 않는다.
-export const getMediaUsage = () => apiGet('/api/media/usage')
 export const listAdminLectures = () => apiGet('/api/admin/lectures')
 export const createLecture = (payload) => apiPost('/api/admin/lectures', payload)
 export const completeLecture = (id, parts) => apiPost(`/api/admin/lectures/${id}/complete`, parts ? { parts } : {})

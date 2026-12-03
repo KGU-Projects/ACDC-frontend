@@ -10,7 +10,7 @@
         <div class="h-full bg-accent transition-[width] duration-200" :style="{ width: `${Math.round(t.progress * 100)}%` }"></div>
       </div>
       <div v-if="active(t) || t.status === 'failed'" class="mt-2 flex gap-2">
-        <button v-if="t.status === 'failed' && !t.code" type="button" class="h-8 rounded-control bg-primary px-3 text-[12px] font-medium text-white hover:bg-primaryHover" @click="uploads.retry(t.id)">다시 시도</button>
+        <button v-if="t.status === 'failed'" type="button" class="h-8 rounded-control bg-primary px-3 text-[12px] font-medium text-white hover:bg-primaryHover" @click="uploads.retry(t.id)">다시 시도</button>
         <button type="button" class="h-8 rounded-control btn-2 px-3 text-[12px] font-medium text-ink" @click="uploads.cancel(t.id)">취소</button>
       </div>
     </div>

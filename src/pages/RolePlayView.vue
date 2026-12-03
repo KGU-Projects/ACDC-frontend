@@ -83,7 +83,7 @@
           <template v-else>
             <p class="mb-4 text-[14px] leading-6 text-negative" role="alert">{{ uploadError }}</p>
             <div class="flex flex-col gap-2 sm:flex-row">
-              <button v-if="uploadTask?.code !== 'MEDIA005'" @click="uploadPending" class="h-11 rounded-control bg-primary px-5 text-[14px] font-medium text-white hover:bg-primaryHover md:h-10">다시 업로드</button>
+              <button @click="uploadPending" class="h-11 rounded-control bg-primary px-5 text-[14px] font-medium text-white hover:bg-primaryHover md:h-10">다시 업로드</button>
               <button @click="skipUpload" class="h-11 rounded-control btn-2 px-5 text-[14px] font-medium text-ink md:h-10">영상 없이 계속</button>
             </div>
           </template>

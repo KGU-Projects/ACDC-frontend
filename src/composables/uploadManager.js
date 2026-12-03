@@ -107,12 +107,7 @@ export function createUploadManager(deps) {
     controllers.delete(id)
   }
 
-  // MEDIA005(저장 공간 부족)는 다시 시도해도 소용없다. 녹화는 "영상 없이 계속"으로 안내하고, 강의는 서버 메시지를 그대로 보여 준다.
-  const fail = (task, error, fallback) => {
-    const noSpace = error?.code === 'MEDIA005'
-    const message = noSpace && task.kind === 'recording' ? '저장 공간이 부족해 영상을 올릴 수 없습니다. "영상 없이 계속"으로 진행해 주세요.' : error?.message || fallback
-    terminal(task, { status: 'failed', error: message, code: noSpace ? 'MEDIA005' : '' })
-  }
+  const fail = (task, error, fallback) => terminal(task, { status: 'failed', error: error?.message || fallback })
 
   // 한 단계를 한도까지 재시도하며 실행한다. 재시도 전에 탭이 숨겨졌거나 오프라인이면 복귀를 기다린다.
   const withRetry = async (task, signal, step) => {

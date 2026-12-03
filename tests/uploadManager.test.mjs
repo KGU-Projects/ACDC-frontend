@@ -338,20 +338,3 @@ test('녹화 멀티파트: upload-url은 한 번만 받고 파트 URL로 올린�
   assert.equal(task.status, 'done')
   assert.deepEqual(urls, ['upload-url', 2])
 })
-
-test('MEDIA005(저장 공간 부족): 재시도 없이 실패하고 녹화는 영상 없이 계속 안내를 낸다', async () => {
-  const { m, log } = setup({
-    putFile: async () => {
-      throw Object.assign(new Error('저장 공간이 부족합니다.'), { status: 413, code: 'MEDIA005' })
-    }
-  })
-  const rec = m.startRecording(5, blobOf(10), 'a.webm')
-  await rec.promise
-  assert.equal(rec.status, 'failed')
-  assert.equal(rec.code, 'MEDIA005')
-  assert.match(rec.error, /영상 없이 계속/)
-  assert.deepEqual(log.sleeps, [])
-  const lec = m.startLecture(lectureInput())
-  await lec.promise
-  assert.equal(lec.error, '저장 공간이 부족합니다.') // 강의는 서버 메시지 그대로
-})
