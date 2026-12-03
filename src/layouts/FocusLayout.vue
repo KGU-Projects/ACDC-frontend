@@ -12,9 +12,11 @@
     <main>
       <slot />
     </main>
+    <UploadTray />
   </div>
 </template>
 
 <script setup>
+import UploadTray from '../components/UploadTray.vue';
 import BrandMark from '../components/ui/BrandMark.vue';
 </script>

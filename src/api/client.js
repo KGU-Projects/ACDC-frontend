@@ -201,11 +201,13 @@ export const putFile = (upload, blob, { onProgress, signal } = {}) =>
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable) onProgress?.(event.loaded / event.total)
     }
-    xhr.onerror = () => reject(new Error('네트워크 오류로 업로드하지 못했습니다.'))
-    xhr.ontimeout = () => reject(new Error('업로드 시간이 초과되었습니다.'))
+    // retryable: 네트워크 단절·시간 초과는 업로드 매니저가 자동으로 다시 시도한다.
+    xhr.onerror = () => reject(Object.assign(new Error('네트워크 오류로 업로드하지 못했습니다.'), { retryable: true }))
+    xhr.ontimeout = () => reject(Object.assign(new Error('업로드 시간이 초과되었습니다.'), { retryable: true }))
     xhr.onabort = () => reject(Object.assign(new Error('업로드를 취소했습니다.'), { name: 'AbortError' }))
     xhr.onload = () => {
-      if (xhr.status >= 200 && xhr.status < 300) resolve()
+      // 멀티파트는 각 파트 응답의 ETag가 complete에 필요하다(R2 CORS ExposeHeaders에 ETag가 있어야 읽힌다).
+      if (xhr.status >= 200 && xhr.status < 300) resolve({ etag: xhr.getResponseHeader('ETag') })
       else {
         // backend가 막은 경우(MEDIA001~004 등)에는 서버 메시지를 그대로 보여 준다. R2의 XML 오류 본문은 무시한다.
         let serverMessage = ''

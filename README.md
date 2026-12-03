@@ -7,7 +7,7 @@ Vue 3 + Vite + Vue Router로 만들었고, 백엔드(Spring)의 REST API만 호�
 
 | 경로 | 화면 | 로그인 |
 | --- | --- | --- |
-| `/login`, `/signup` | 이메일/비밀번호 로그인·가입, Google 로그인 | 불필요 |
+| `/login`, `/signup` | 아이디/비밀번호 로그인·가입(아이디는 3~100자, 영문·숫자와 `. _ @ + -`, 이메일 형태도 가능), Google 로그인 | 불필요 |
 | `/oauth-success` | Google 로그인 후 1회용 `code`를 토큰으로 교환 | 불필요 |
 | `/home` | 평가 홈: 이어서 진행, 응시 현황, 평가 과제·최근 응시 내역 요약 | 필요 |
 | `/tasks` | 평가 과제: 서류함·역할수행 시나리오 선택과 시작 | 필요 |
@@ -128,6 +128,17 @@ src/
 - 업로드는 ① `POST /recording/upload-url`(`{contentType,sizeBytes}`)로 `{url,method,headers}`를 받고 ② XHR로 그 URL에 바이트를 PUT(`putFile`, 진행률)한 뒤 ③ `POST /recording/complete`를 부릅니다. PUT에는 `Authorization`을 붙이지 않고(R2 서명이 깨짐) 받은 `headers`를 그대로 붙입니다. 진행률과 "창을 닫지 마세요"를 보여주고 `beforeunload` 경고를 겁니다. 실패하면 **다시 업로드** 또는 **영상 없이 계속**을 고를 수 있습니다. 후자는 `DELETE /api/sessions/{id}/recording`을 호출해 서버가 업로드 대기(최대 10분) 없이 바로 채점하게 한 뒤 이동합니다(호출이 실패해도 이동은 막지 않습니다). Blob은 업로드가 끝나거나 포기할 때까지 메모리에 둡니다.
 - 세션의 `recordingStatus`(`AWAITING_UPLOAD`·`UPLOADED`·`ANALYZING`·`DONE`·`FAILED`)에 따라 제출 완료·응시 내역·결과 화면에 "영상 분석 중", "영상 분석 실패(영상 없이 채점)"를 보여줍니다.
 - 결과 응답의 `nonverbalFeatures`는 결과 화면과 FT 검토 화면에 표로 보여줍니다(`NonverbalTable`). 항목 이름은 `composables/stage.js`의 `NONVERBAL_LABELS`에 있고, 모르는 키는 이름과 값만 보여주며 좋고 나쁨은 해석하지 않습니다.
+
+### 업로드 매니저(페이지를 이동해도 이어지는 업로드)
+
+강의·녹화 업로드는 컴포넌트가 아니라 앱 전역 매니저(`src/composables/uploadManager.js`, 싱글턴은 `useUploads.js`)가 맡는다.
+
+- 페이지를 이동하거나 탭·창을 전환해도 취소하지 않는다. 취소는 사용자가 취소 버튼을 눌렀을 때만이며, 강의는 미완료 항목을 삭제한다.
+- 업로드가 진행 중인 동안 `beforeunload` 경고를 전역으로 유지하고, 오른쪽 아래 `UploadTray`(AppShell·FocusLayout)에 진행률·다시 시도·취소를 보여 준다.
+- 네트워크 오류·시간 초과·5xx는 지수 백오프(1·2·4초)로 3회 재시도한다. 재시도 전에 탭이 숨겨졌거나 오프라인이면 `visibilitychange`/`online`을 기다린다.
+- 업로드 응답에 `multipart: { uploadId, partSize, partCount }`가 있으면 파트로 나눠 3개씩 올린다(바이트 기준 진행률). 파트 단위로 재시도하고 오프라인 대기는 실패로 치지 않으며, 403·만료 URL은 파트 URL을 다시 발급받는다. 재시도·수동 "다시 시도"는 `GET .../parts`로 올라간 파트를 건너뛴다. `multipart`가 null(local)이면 단일 PUT이다.
+- 단일 PUT 강의는 새 URL을 받을 API가 없어 같은 URL로만 재시도하고, 발급 60분이 가까우면 실패로 표시한다. 녹화는 재시도마다 upload-url을 다시 받는다.
+- 테스트: `npm test`(Node 내장 러너, 의존성 추가 없음).
 
 ### 영상 재생·다운로드(녹화 다시 보기, 강의 영상)
 
