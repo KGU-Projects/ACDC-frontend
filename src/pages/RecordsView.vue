@@ -57,8 +57,8 @@ import LoadError from '../components/LoadError.vue';
 import ListPlaceholder from '../components/ListPlaceholder.vue';
 import SessionRows from '../components/SessionRows.vue';
 import { useSessions } from '../composables/useSessions';
-import { canOpenResult, formatDate, modeLabel, recordingNotice, stageLabel, typeLabel } from '../composables/stage';
+import { canOpenSession, formatDate, modeLabel, recordingNotice, stageLabel, typeLabel } from '../composables/stage';
 
 const { sessions, loading, loadFailed, refresh, openSession } = useSessions();
-const clickable = (s) => s.stage === 'IN_PROGRESS' || canOpenResult(s.stage);
+const clickable = (s) => s.stage === 'IN_PROGRESS' || canOpenSession(s);
 </script>

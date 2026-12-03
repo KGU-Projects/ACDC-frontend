@@ -2,7 +2,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { createSession, listScenarios, listSessions } from '../api/acdc';
 import { getStoredUser } from '../api/client';
-import { canOpenResult, isPolling } from './stage';
+import { canOpenResult, canOpenSession, isPolling } from './stage';
 
 // 모듈 단위 싱글턴: 셸 배지와 각 화면이 같은 상태·같은 타이머 하나를 공유한다.
 const scenarios = ref([]);
@@ -121,7 +121,7 @@ export function useSessions() {
 
   const openSession = (s) => {
     if (s.stage === 'IN_PROGRESS') goTo(s.scenarioType, s.id);
-    else if (canOpenResult(s.stage)) router.push(`/result/${s.id}`);
+    else if (canOpenSession(s)) router.push(`/result/${s.id}`);
   };
 
   onMounted(() => {

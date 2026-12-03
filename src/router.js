@@ -15,6 +15,9 @@ import ResultsView from './pages/ResultsView.vue';
 import GuideView from './pages/GuideView.vue';
 import FaqView from './pages/FaqView.vue';
 import ScenariosAdminView from './pages/ScenariosAdminView.vue';
+import LecturesView from './pages/LecturesView.vue';
+import LectureDetailView from './pages/LectureDetailView.vue';
+import LecturesAdminView from './pages/LecturesAdminView.vue';
 import { getStoredUser } from './api/auth';
 
 // meta.layout: 'shell'(사이드바), 'focus'(상단 바만), 'bare'(기본, 래퍼 없음)
@@ -38,6 +41,9 @@ const routes = [
   { path: '/result/:id', name: 'result', component: ResultView, meta: { requiresAuth: true, layout: 'shell' } },
   { path: '/ft/review', name: 'ft-review', component: ReviewView, meta: { requiresAuth: true, requiresFT: true, layout: 'shell' } },
 
+  { path: '/lectures', name: 'lectures', component: LecturesView, meta: { requiresAuth: true, layout: 'shell' } },
+  { path: '/lectures/:id', name: 'lecture', component: LectureDetailView, meta: { requiresAuth: true, layout: 'shell' } },
+  { path: '/admin/lectures', name: 'admin-lectures', component: LecturesAdminView, meta: { requiresAuth: true, requiresFT: true, layout: 'shell' } },
   { path: '/admin/scenarios', name: 'admin-scenarios', component: ScenariosAdminView, meta: { requiresAuth: true, requiresFT: true, layout: 'shell' } },
 
   { path: '/:pathMatch(.*)*', redirect: () => (localStorage.getItem('accessToken') ? '/home' : '/login') }
