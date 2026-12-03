@@ -67,11 +67,13 @@
         </div>
       </main>
     </div>
+    <UploadTray />
   </div>
 </template>
 
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue';
+import UploadTray from '../components/UploadTray.vue';
 import { useRoute, useRouter } from 'vue-router';
 import AppIcon from '../components/ui/AppIcon.vue';
 import BrandMark from '../components/ui/BrandMark.vue';

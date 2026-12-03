@@ -6,6 +6,17 @@
       </template>
     </PageHeader>
 
+    <!-- 저장 공간 사용량(R2일 때만) -->
+    <section v-if="showUsage" class="mb-3 rounded-card border border-line bg-surface p-5" aria-labelledby="storage-usage-title">
+      <h2 id="storage-usage-title" class="mb-2 text-[16px] font-semibold text-ink">저장 공간</h2>
+      <div class="mb-2 flex h-2 overflow-hidden rounded-chip bg-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="usedPercent" aria-label="저장 공간 사용률">
+        <div class="h-full bg-accent" :style="{ width: `${usedPercent}%` }"></div>
+        <div v-if="reservedPercent" class="h-full" :style="{ width: `${reservedPercent}%`, background: 'var(--pill-warning-fg)' }"></div>
+      </div>
+      <p class="text-[13px] tabular-nums text-ink">사용 {{ formatBytes(usage.usedBytes) }} / {{ formatBytes(usage.quotaBytes) }} · 남은 {{ formatBytes(usage.remainingBytes) }}</p>
+      <p v-if="usage.reservedBytes > 0" class="mt-1 text-[12px] tabular-nums text-muted">업로드 진행 중 예약분 {{ formatBytes(usage.reservedBytes) }}</p>
+    </section>
+
     <!-- 업로드 -->
     <section class="mb-3 rounded-card border border-line bg-surface p-5" aria-labelledby="lecture-upload-title">
       <h2 id="lecture-upload-title" class="mb-3 text-[16px] font-semibold text-ink">새 강의 업로드</h2>
@@ -13,33 +24,25 @@
         <div class="space-y-3">
           <div>
             <label for="lecture-title" class="mb-1 block text-[13px] font-medium text-ink">제목</label>
-            <input id="lecture-title" v-model="form.title" :disabled="uploading" class="field-input" />
+            <input id="lecture-title" v-model="form.title" class="field-input" />
           </div>
           <div>
             <label for="lecture-desc" class="mb-1 block text-[13px] font-medium text-ink">설명 (선택)</label>
-            <textarea id="lecture-desc" v-model="form.description" rows="3" :disabled="uploading" class="w-full resize-y rounded-control border border-control bg-surface p-3 text-[14px] leading-6 text-ink focus-visible:border-accent disabled:bg-ground"></textarea>
+            <textarea id="lecture-desc" v-model="form.description" rows="3" class="w-full resize-y rounded-control border border-control bg-surface p-3 text-[14px] leading-6 text-ink focus-visible:border-accent disabled:bg-ground"></textarea>
           </div>
         </div>
         <div>
           <label for="lecture-file" class="mb-1 block text-[13px] font-medium text-ink">영상 파일 (MP4·WebM·MOV, 최대 2GB)</label>
-          <input id="lecture-file" ref="fileInput" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" :disabled="uploading" class="block w-full text-[13px] text-muted file:mr-3 file:h-9 file:rounded-control file:border-0 file:bg-secondary file:px-3 file:text-[13px] file:font-medium file:text-ink" @change="onFile" />
+          <input id="lecture-file" ref="fileInput" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" class="block w-full text-[13px] text-muted file:mr-3 file:h-9 file:rounded-control file:border-0 file:bg-secondary file:px-3 file:text-[13px] file:font-medium file:text-ink" @change="onFile" />
           <p v-if="form.file" class="mt-2 text-[12px] text-muted tabular-nums">{{ form.file.name }} · {{ formatBytes(form.file.size) }}</p>
-          <p v-if="fileError" class="mt-2 text-[13px] text-negative" role="alert">{{ fileError }}</p>
+          <p v-if="fileError || sizeError" class="mt-2 text-[13px] text-negative" role="alert">{{ fileError || sizeError }}</p>
         </div>
       </div>
 
-      <div v-if="uploading" class="mt-4" role="status" aria-live="polite">
-        <div class="mb-1 h-2 overflow-hidden rounded-chip bg-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="Math.round(progress * 100)" aria-label="업로드 진행률">
-          <div class="h-full bg-accent transition-[width] duration-200" :style="{ width: `${Math.round(progress * 100)}%` }"></div>
-        </div>
-        <p class="text-[13px] tabular-nums text-ink">{{ stepLabel }} {{ Math.round(progress * 100) }}% · 창을 닫지 마세요.</p>
-      </div>
-      <p v-if="uploadError" class="mt-3 text-[13px] text-negative" role="alert">{{ uploadError }}</p>
-      <p v-if="uploadDone" class="mt-3 text-[13px] text-positive" role="status">업로드를 마쳤습니다.</p>
+      <p v-if="started" class="mt-3 text-[13px] text-muted" role="status">업로드를 시작했습니다. 다른 메뉴로 이동해도 계속되며, 진행 상황은 화면 오른쪽 아래에서 볼 수 있습니다. 브라우저를 닫지 마세요.</p>
 
       <div class="mt-4 flex flex-wrap gap-2">
-        <button v-if="!uploading" :disabled="!canUpload" class="h-11 rounded-control bg-primary px-5 text-[14px] font-medium text-white hover:bg-primaryHover disabled:opacity-50 md:h-10" @click="upload">업로드</button>
-        <button v-else class="h-11 rounded-control btn-2 px-5 text-[14px] font-medium text-ink md:h-10" @click="cancelUpload">업로드 취소</button>
+        <button :disabled="!canUpload" class="h-11 rounded-control bg-primary px-5 text-[14px] font-medium text-white hover:bg-primaryHover disabled:opacity-50 md:h-10" @click="upload">업로드</button>
       </div>
     </section>
 
@@ -100,10 +103,10 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
-import { completeLecture, createLecture, deleteLecture, listAdminLectures, updateLecture } from '../api/acdc';
-import { putFile } from '../api/client';
+import { deleteLecture, getMediaUsage, listAdminLectures, updateLecture } from '../api/acdc';
+import { useUploads } from '../composables/useUploads';
 import { contentTypeOf, formatBytes, validateLectureFile } from '../composables/media';
 import { formatDate } from '../composables/stage';
 import Modal from '../components/ui/Modal.vue';
@@ -120,7 +123,21 @@ const showMessage = (text, isError = false) => {
   messageError.value = isError;
 };
 
+// 사용량: local 저장소이거나 조회에 실패하면 막대를 숨기고 업로드 전 용량 검사도 하지 않는다(서버가 최종 판단)
+const usage = ref(null);
+const showUsage = computed(() => Boolean(usage.value && usage.value.storage !== 'local' && usage.value.quotaBytes > 0));
+const usedPercent = computed(() => (showUsage.value ? Math.min(100, (usage.value.usedBytes / usage.value.quotaBytes) * 100) : 0));
+const reservedPercent = computed(() => (showUsage.value ? Math.min(100 - usedPercent.value, (usage.value.reservedBytes / usage.value.quotaBytes) * 100) : 0));
+const loadUsage = async () => {
+  try {
+    usage.value = await getMediaUsage();
+  } catch {
+    usage.value = null;
+  }
+};
+
 const load = async () => {
+  loadUsage();
   try {
     lectures.value = (await listAdminLectures()) || [];
     listError.value = '';
@@ -131,80 +148,46 @@ const load = async () => {
   }
 };
 
-// 업로드: 강의 생성(업로드 URL 발급) → 스토리지로 PUT(진행률·취소) → 완료 통보
+// 업로드는 전역 업로드 매니저가 맡는다(페이지를 이동해도 이어진다). 여기서는 시작만 하고, 끝나면 목록을 다시 읽는다.
+const uploads = useUploads();
 const fileInput = ref(null);
 const form = reactive({ title: '', description: '', file: null });
 const fileError = ref('');
-const uploading = ref(false);
-const uploadDone = ref(false);
-const uploadError = ref('');
-const progress = ref(0);
-const stepLabel = ref('');
-let controller = null;
-const canUpload = computed(() => Boolean(form.title.trim() && form.file && !fileError.value));
-
-const warnBeforeUnload = (event) => {
-  event.preventDefault();
-  event.returnValue = '';
-};
+const started = ref(false);
+const sizeError = computed(() =>
+  showUsage.value && form.file && form.file.size > usage.value.remainingBytes ? `남은 용량(${formatBytes(usage.value.remainingBytes)})보다 큽니다.` : ''
+);
+const canUpload = computed(() => Boolean(form.title.trim() && form.file && !fileError.value && !sizeError.value));
 
 const onFile = (event) => {
   const file = event.target.files?.[0] || null;
   form.file = file;
   fileError.value = file ? validateLectureFile(file) : '';
-  uploadDone.value = false;
   if (file && !form.title.trim()) form.title = file.name.replace(/\.[^.]+$/, '');
 };
 
-const upload = async () => {
-  if (!canUpload.value || uploading.value) return;
+// 매니저의 작업이 끝나거나(완료·실패·취소) 시작될 때마다 목록을 갱신한다
+watch(
+  () => uploads.state.tick,
+  () => load()
+);
+
+const upload = () => {
+  if (!canUpload.value) return;
   const problem = validateLectureFile(form.file);
   if (problem) {
     fileError.value = problem;
     return;
   }
-  uploading.value = true;
-  uploadError.value = '';
-  uploadDone.value = false;
-  progress.value = 0;
-  stepLabel.value = '업로드 준비';
-  controller = new AbortController();
-  window.addEventListener('beforeunload', warnBeforeUnload);
-  let created = null;
-  try {
-    const res = await createLecture({
-      title: form.title.trim(),
-      ...(form.description.trim() ? { description: form.description.trim() } : {}),
-      fileName: form.file.name,
-      contentType: contentTypeOf(form.file),
-      sizeBytes: form.file.size
-    });
-    created = res.lecture;
-    stepLabel.value = '업로드 중';
-    await putFile(res.upload, form.file, { onProgress: (ratio) => (progress.value = ratio), signal: controller.signal });
-    stepLabel.value = '마무리 중';
-    await completeLecture(created.id);
-    uploadDone.value = true;
-    form.title = '';
-    form.description = '';
-    form.file = null;
-    if (fileInput.value) fileInput.value.value = '';
-  } catch (error) {
-    if (error.name === 'AbortError') {
-      uploadError.value = '업로드를 취소했습니다.';
-      if (created) await deleteLecture(created.id).catch(() => {}); // 미완료 항목을 정리한다(실패해도 목록에서 삭제할 수 있다)
-    } else {
-      uploadError.value = error.message || '업로드하지 못했습니다. 목록의 미완료 항목은 삭제할 수 있습니다.';
-    }
-  } finally {
-    uploading.value = false;
-    controller = null;
-    window.removeEventListener('beforeunload', warnBeforeUnload);
-    await load();
-  }
+  uploads.startLecture({ title: form.title, description: form.description, file: form.file, contentType: contentTypeOf(form.file) });
+  started.value = true;
+  form.title = '';
+  form.description = '';
+  form.file = null;
+  if (fileInput.value) fileInput.value.value = '';
+  // 강의가 만들어지면(미완료 항목) 목록에 보이도록 잠시 뒤 한 번 더 읽는다
+  setTimeout(load, 1500);
 };
-
-const cancelUpload = () => controller?.abort();
 
 // 수정
 const editTarget = ref(null);
@@ -252,8 +235,4 @@ const remove = async () => {
 };
 
 onMounted(load);
-onBeforeUnmount(() => {
-  controller?.abort();
-  window.removeEventListener('beforeunload', warnBeforeUnload);
-});
 </script>

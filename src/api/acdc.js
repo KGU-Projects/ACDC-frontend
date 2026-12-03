@@ -32,6 +32,11 @@ export const uploadRecording = async (id, blob, filename, onProgress) => {
   await putFile(upload, blob, { onProgress })
   return apiPost(`/api/sessions/${id}/recording/complete`, {})
 }
+// 업로드 매니저용: 업로드 주소 발급과 완료 통보를 따로 부른다. 멀티파트면 upload.multipart = { uploadId, partSize, partCount }.
+export const requestRecordingUpload = (id, { contentType, sizeBytes }) => apiPost(`/api/sessions/${id}/recording/upload-url`, { contentType, sizeBytes })
+export const completeRecording = (id, parts) => apiPost(`/api/sessions/${id}/recording/complete`, parts ? { parts } : {})
+export const listRecordingParts = (id) => apiGet(`/api/sessions/${id}/recording/parts`)
+export const getRecordingPartUrls = (id, partNumbers) => apiPost(`/api/sessions/${id}/recording/parts`, { partNumbers })
 // 분석이 끝난 녹화 영상 파일 삭제(분석 결과·점수는 유지). 응답은 recordingAvailable=false인 세션이다.
 export const deleteRecordingMedia = (id) => apiRequest(`/api/sessions/${id}/recording/media`, { method: 'DELETE' })
 // 재생·다운로드용 URL. { url, expiresAt, contentType, sizeBytes, fileName, direct }
@@ -42,9 +47,13 @@ export const getRecordingUrl = (id, download = false) =>
 export const listLectures = () => apiGet('/api/lectures')
 export const getLecture = (id) => apiGet(`/api/lectures/${id}`)
 export const getLectureUrl = (id, download = false) => apiGet(`/api/lectures/${id}/url?download=${download}`)
+// R2 사용량. { storage, usedBytes, reservedBytes, quotaBytes, remainingBytes }. storage가 local이면 한도를 표시하지 않는다.
+export const getMediaUsage = () => apiGet('/api/media/usage')
 export const listAdminLectures = () => apiGet('/api/admin/lectures')
 export const createLecture = (payload) => apiPost('/api/admin/lectures', payload)
-export const completeLecture = (id) => apiPost(`/api/admin/lectures/${id}/complete`, {})
+export const completeLecture = (id, parts) => apiPost(`/api/admin/lectures/${id}/complete`, parts ? { parts } : {})
+export const listLectureParts = (id) => apiGet(`/api/admin/lectures/${id}/parts`)
+export const getLecturePartUrls = (id, partNumbers) => apiPost(`/api/admin/lectures/${id}/parts`, { partNumbers })
 export const updateLecture = (id, payload) => apiPut(`/api/admin/lectures/${id}`, payload)
 export const deleteLecture = (id) => apiRequest(`/api/admin/lectures/${id}`, { method: 'DELETE' })
 export const pauseSession = (id) => apiPost(`/api/sessions/${id}/pause`)
