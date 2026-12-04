@@ -10,7 +10,7 @@
           <RouterLink to="/records" class="rounded-control text-[14px] font-medium text-ink underline underline-offset-2">나의 응시 내역 보기</RouterLink>
         </template>
       </EmptyState>
-      <ul v-else class="divide-y divide-rule rounded-card border border-line bg-surface">
+      <ul v-else class="divide-y divide-rule rounded-card border border-line bg-surface shadow-card">
         <li v-for="s in ready" :key="s.id">
           <RouterLink :to="`/result/${s.id}`" class="flex min-h-[56px] items-center justify-between gap-3 px-4 py-3 hover:bg-hover">
             <span class="min-w-0">

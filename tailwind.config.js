@@ -35,6 +35,16 @@ export default {
         topbar: 'var(--topbar)',
         positive: 'var(--positive)',
         negative: 'var(--negative)',
+        onPrimary: 'var(--on-primary)',
+        accentInk: 'var(--accent-ink)',
+        onNegative: 'var(--on-negative)',
+        warning: 'var(--warning)',
+        warningBg: 'var(--warning-bg)',
+        navy: 'var(--navy)',
+        onNavy: 'var(--on-navy)',
+        onNavyMuted: 'var(--on-navy-muted)',
+        navyBtnBg: 'var(--navy-btn-bg)',
+        navyBtnFg: 'var(--navy-btn-fg)',
         /* 통화·숙지 화면의 어두운 무대 색 */
         stage: 'rgb(var(--stage-rgb) / <alpha-value>)',
         stagePanel: 'var(--stage-panel)',
@@ -43,12 +53,20 @@ export default {
         stageAlert: 'var(--stage-alert)',
         stageOk: 'var(--stage-ok)',
         stageWarnBg: 'var(--stage-warn-bg)',
-        stageWarnFg: 'var(--stage-warn-fg)'
+        stageWarnFg: 'var(--stage-warn-fg)',
+        stagePaper: 'var(--stage-paper)',
+        stagePaperInk: 'var(--stage-paper-ink)',
+        stagePaperMuted: 'var(--stage-paper-muted)',
+        stageControl: 'var(--stage-control)'
       },
       borderRadius: {
-        card: '8px',
-        control: '6px',
+        card: '10px',
+        control: '8px',
         chip: '4px'
+      },
+      boxShadow: {
+        card: 'var(--shadow-card)',
+        modal: 'var(--shadow-modal)'
       }
     }
   },

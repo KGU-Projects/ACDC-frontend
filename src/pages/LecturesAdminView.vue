@@ -7,43 +7,43 @@
     </PageHeader>
 
     <!-- 업로드 -->
-    <section class="mb-3 rounded-card border border-line bg-surface p-5" aria-labelledby="lecture-upload-title">
+    <section class="mb-4 rounded-card border border-line bg-surface p-6 shadow-card" aria-labelledby="lecture-upload-title">
       <h2 id="lecture-upload-title" class="mb-3 text-[16px] font-semibold text-ink">새 강의 업로드</h2>
       <div class="grid gap-4 lg:grid-cols-2">
         <div class="space-y-3">
           <div>
-            <label for="lecture-title" class="mb-1 block text-[13px] font-medium text-ink">제목</label>
+            <label for="lecture-title" class="mb-1 block text-[14px] font-medium text-ink">제목</label>
             <input id="lecture-title" v-model="form.title" class="field-input" />
           </div>
           <div>
-            <label for="lecture-desc" class="mb-1 block text-[13px] font-medium text-ink">설명 (선택)</label>
+            <label for="lecture-desc" class="mb-1 block text-[14px] font-medium text-ink">설명 (선택)</label>
             <textarea id="lecture-desc" v-model="form.description" rows="3" class="w-full resize-y rounded-control border border-control bg-surface p-3 text-[14px] leading-6 text-ink focus-visible:border-accent disabled:bg-ground"></textarea>
           </div>
         </div>
         <div>
-          <label for="lecture-file" class="mb-1 block text-[13px] font-medium text-ink">영상 파일 (MP4·WebM·MOV, 최대 2GB)</label>
-          <input id="lecture-file" ref="fileInput" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" class="block w-full text-[13px] text-muted file:mr-3 file:h-9 file:rounded-control file:border-0 file:bg-secondary file:px-3 file:text-[13px] file:font-medium file:text-ink" @change="onFile" />
+          <label for="lecture-file" class="mb-1 block text-[14px] font-medium text-ink">영상 파일 (MP4·WebM·MOV, 최대 2GB)</label>
+          <input id="lecture-file" ref="fileInput" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" class="block w-full text-[14px] text-muted file:mr-3 file:h-9 file:rounded-control file:border-0 file:bg-secondary file:px-3 file:text-[14px] file:font-medium file:text-ink" @change="onFile" />
           <p v-if="form.file" class="mt-2 text-[12px] text-muted tabular-nums">{{ form.file.name }} · {{ formatBytes(form.file.size) }}</p>
-          <p v-if="fileError" class="mt-2 text-[13px] text-negative" role="alert">{{ fileError }}</p>
+          <p v-if="fileError" class="mt-2 text-[14px] text-negative" role="alert">{{ fileError }}</p>
         </div>
       </div>
 
-      <p v-if="started" class="mt-3 text-[13px] text-muted" role="status">업로드를 시작했습니다. 다른 메뉴로 이동해도 계속되며, 진행 상황은 화면 오른쪽 아래에서 볼 수 있습니다. 브라우저를 닫지 마세요.</p>
+      <p v-if="started" class="mt-3 text-[14px] text-muted" role="status">업로드를 시작했습니다. 다른 메뉴로 이동해도 계속되며, 진행 상황은 화면 오른쪽 아래에서 볼 수 있습니다. 브라우저를 닫지 마세요.</p>
 
       <div class="mt-4 flex flex-wrap gap-2">
-        <button :disabled="!canUpload" class="h-11 rounded-control bg-primary px-5 text-[14px] font-medium text-white hover:bg-primaryHover disabled:opacity-50 md:h-10" @click="upload">업로드</button>
+        <button :disabled="!canUpload" class="h-11 rounded-control bg-primary px-5 text-[14px] font-medium text-onPrimary hover:bg-primaryHover disabled:opacity-50 md:h-10" @click="upload">업로드</button>
       </div>
     </section>
 
     <!-- 목록 -->
-    <section class="rounded-card border border-line bg-surface p-5" aria-labelledby="lecture-list-title">
+    <section class="rounded-card border border-line bg-surface p-6 shadow-card" aria-labelledby="lecture-list-title">
       <div class="mb-3 flex items-baseline justify-between gap-3">
         <h2 id="lecture-list-title" class="text-[16px] font-semibold text-ink">등록된 강의</h2>
         <span class="text-[12px] text-muted tabular-nums">{{ lectures.length }}개</span>
       </div>
-      <p v-if="listError" class="mb-3 text-[13px] text-negative" role="alert">{{ listError }}</p>
-      <p v-else-if="!lectures.length && !loading" class="rounded-card border border-dashed border-dash px-4 py-3 text-[13px] text-muted">등록된 강의가 없습니다.</p>
-      <p v-if="message" class="mb-3 text-[13px]" :class="messageError ? 'text-negative' : 'text-positive'" :role="messageError ? 'alert' : 'status'">{{ message }}</p>
+      <p v-if="listError" class="mb-3 text-[14px] text-negative" role="alert">{{ listError }}</p>
+      <p v-else-if="!lectures.length && !loading" class="rounded-card border border-dashed border-dash px-4 py-3 text-[14px] text-muted">등록된 강의가 없습니다.</p>
+      <p v-if="message" class="mb-3 text-[14px]" :class="messageError ? 'text-negative' : 'text-positive'" :role="messageError ? 'alert' : 'status'">{{ message }}</p>
       <ul class="divide-y divide-rule border-t border-rule">
         <li v-for="l in lectures" :key="l.id" class="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
           <div class="min-w-0 flex-1 basis-56">
@@ -54,8 +54,8 @@
             <p class="mt-0.5 text-[12px] text-muted tabular-nums">{{ formatBytes(l.sizeBytes) }} · {{ formatDate(l.updatedAt || l.createdAt) || '–' }}<template v-if="l.uploadedByName"> · {{ l.uploadedByName }}</template></p>
           </div>
           <div class="flex gap-2">
-            <button class="h-11 rounded-control btn-2 px-3 text-[13px] font-medium text-ink md:h-8" @click="openEdit(l)">수정</button>
-            <button class="h-11 rounded-control btn-2 px-3 text-[13px] font-medium text-negative md:h-8" @click="confirmTarget = l">삭제</button>
+            <button class="h-11 rounded-control btn-2 px-3 text-[14px] font-medium text-ink md:h-8" @click="openEdit(l)">수정</button>
+            <button class="h-11 rounded-control btn-2 px-3 text-[14px] font-medium text-negative md:h-8" @click="confirmTarget = l">삭제</button>
           </div>
         </li>
       </ul>
@@ -65,18 +65,18 @@
     <Modal :open="Boolean(editTarget)" title="강의 수정" @close="editTarget = null">
       <div class="space-y-3">
         <div>
-          <label for="edit-lecture-title" class="mb-1 block text-[13px] font-medium text-ink">제목</label>
+          <label for="edit-lecture-title" class="mb-1 block text-[14px] font-medium text-ink">제목</label>
           <input id="edit-lecture-title" v-model="edit.title" class="field-input" />
         </div>
         <div>
-          <label for="edit-lecture-desc" class="mb-1 block text-[13px] font-medium text-ink">설명</label>
+          <label for="edit-lecture-desc" class="mb-1 block text-[14px] font-medium text-ink">설명</label>
           <textarea id="edit-lecture-desc" v-model="edit.description" rows="4" class="w-full resize-y rounded-control border border-control bg-surface p-3 text-[14px] leading-6 text-ink focus-visible:border-accent"></textarea>
         </div>
-        <p v-if="editError" class="text-[13px] text-negative" role="alert">{{ editError }}</p>
+        <p v-if="editError" class="text-[14px] text-negative" role="alert">{{ editError }}</p>
       </div>
       <template #footer>
         <button class="h-11 rounded-control btn-2 px-4 text-[14px] font-medium text-ink md:h-10" @click="editTarget = null">취소</button>
-        <button :disabled="savingEdit || !edit.title.trim()" class="h-11 rounded-control bg-primary px-5 text-[14px] font-medium text-white hover:bg-primaryHover disabled:opacity-50 md:h-10" @click="saveEdit">{{ savingEdit ? '저장 중...' : '저장' }}</button>
+        <button :disabled="savingEdit || !edit.title.trim()" class="h-11 rounded-control bg-primary px-5 text-[14px] font-medium text-onPrimary hover:bg-primaryHover disabled:opacity-50 md:h-10" @click="saveEdit">{{ savingEdit ? '저장 중...' : '저장' }}</button>
       </template>
     </Modal>
 
@@ -85,7 +85,7 @@
       <p class="text-[14px] leading-6 text-ink">“{{ confirmTarget?.title }}” 강의를 삭제할까요? 삭제하면 영상도 함께 지워지며 되돌릴 수 없습니다.</p>
       <template #footer>
         <button class="h-11 rounded-control btn-2 px-4 text-[14px] font-medium text-ink md:h-10" @click="confirmTarget = null">취소</button>
-        <button :disabled="deleting" class="h-11 rounded-control bg-negative px-5 text-[14px] font-medium text-white disabled:opacity-50 md:h-10" @click="remove">{{ deleting ? '삭제 중...' : '삭제' }}</button>
+        <button :disabled="deleting" class="h-11 rounded-control bg-negative px-5 text-[14px] font-medium text-onNegative disabled:opacity-50 md:h-10" @click="remove">{{ deleting ? '삭제 중...' : '삭제' }}</button>
       </template>
     </Modal>
   </div>

@@ -1,5 +1,5 @@
 <template>
-  <section v-if="rows.length" class="rounded-card border border-line bg-surface" aria-labelledby="nonverbal-title">
+  <section v-if="rows.length" class="rounded-card border border-line bg-surface shadow-card" aria-labelledby="nonverbal-title">
     <div class="flex items-baseline justify-between gap-3 px-5 pb-2 pt-5 md:px-6">
       <h2 id="nonverbal-title" class="text-[16px] font-semibold text-ink">비언어 분석</h2>
       <span class="text-[12px] text-muted">면담 영상에서 측정한 값</span>

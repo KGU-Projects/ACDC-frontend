@@ -13,7 +13,7 @@
       </template>
     </EmptyState>
     <template v-else>
-      <div class="hidden overflow-hidden rounded-card border border-line bg-surface sm:block">
+      <div class="hidden overflow-hidden rounded-card border border-line bg-surface sm:block shadow-card">
         <table class="w-full text-left text-[14px]">
           <thead>
             <tr class="border-b border-line text-[12px] font-normal text-muted">

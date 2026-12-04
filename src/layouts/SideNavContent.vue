@@ -16,6 +16,7 @@
         <div class="truncate text-[14px] font-medium text-ink">{{ user?.name || '사용자' }}</div>
         <div class="text-[12px] text-muted">{{ user?.role === 'FT' ? 'FT' : '참가자' }}</div>
       </div>
+      <ThemeToggle large />
       <button
         type="button"
         class="flex h-11 w-11 items-center justify-center rounded-control text-muted hover:bg-hover hover:text-ink"
@@ -32,6 +33,7 @@
 <script setup>
 import AppIcon from '../components/ui/AppIcon.vue';
 import NavRow from './NavRow.vue';
+import ThemeToggle from '../components/ui/ThemeToggle.vue';
 
 defineProps({
   groups: { type: Array, required: true },

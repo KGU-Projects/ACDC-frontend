@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <style>
+    .d { fill: #0e2a5a; }
+    .l { fill: #1d5fbf; }
+    @media (prefers-color-scheme: dark) {
+      .d { fill: #e6eefb; }
+      .l { fill: #5b9cf2; }
+    }
+  </style>
+  <circle class="l" cx="32" cy="12" r="12"/>
+  <path class="d" d="M20 28H0V44A20 20 0 0 0 20 64Z"/>
+  <path class="l" d="M64 24A40 40 0 0 0 24 64H40A24 24 0 0 1 64 40Z"/>
+  <circle class="d" cx="56" cy="56" r="8"/>
+</svg>

@@ -1,16 +1,16 @@
 <template>
-  <article class="flex flex-col rounded-card border border-line bg-surface p-5">
-    <div class="flex items-center justify-between gap-3 text-[13px]">
+  <article class="flex flex-col rounded-card border border-line bg-surface p-6 shadow-card">
+    <div class="flex items-center justify-between gap-3 text-[14px]">
       <span class="font-medium text-ink">{{ typeLabel(scenario.type) }}</span>
       <span class="text-muted tabular-nums">{{ timeText }}</span>
     </div>
     <h3 class="mt-2 text-[16px] font-semibold leading-6 text-ink">{{ scenario.title }}</h3>
-    <dl class="mb-5 mt-3 text-[13px] leading-5">
+    <dl class="mb-5 mt-3 text-[14px] leading-5">
       <dt class="text-muted">평가 역량</dt>
       <dd class="mt-0.5" :class="competencies ? 'text-ink' : 'text-faint'">{{ competencies || '–' }}</dd>
     </dl>
     <div class="mt-auto flex items-center justify-between gap-3 border-t border-rule pt-4">
-      <p class="min-w-0 text-[13px] leading-5 text-muted tabular-nums">
+      <p class="min-w-0 text-[14px] leading-5 text-muted tabular-nums">
         <span class="sr-only">내 응시 기록: </span>연습 {{ history.practice }}회 · {{ history.real ? '실전 응시함' : '실전 미응시' }}
       </p>
       <button

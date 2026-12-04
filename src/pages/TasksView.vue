@@ -29,7 +29,7 @@
     <LoadError v-else-if="loadFailed" @retry="refresh" />
     <EmptyState v-else-if="!scenarios.length" message="등록된 평가 과제가 없습니다." />
     <EmptyState v-else-if="!filtered.length" message="조건에 맞는 과제가 없습니다." />
-    <div v-else class="grid grid-cols-1 gap-3 md:grid-cols-2">
+    <div v-else class="grid grid-cols-1 gap-4 md:grid-cols-2">
       <ScenarioCard v-for="s in filtered" :key="s.id" :scenario="s" :info="infoOf(s.id)" :sessions="sessions" @start="begin" />
     </div>
 

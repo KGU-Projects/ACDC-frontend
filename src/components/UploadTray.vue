@@ -1,8 +1,8 @@
 <template>
   <div v-if="items.length" class="fixed bottom-4 right-4 z-40 w-[min(92vw,340px)] space-y-2" aria-live="polite">
-    <div v-for="t in items" :key="t.id" class="rounded-card border border-line bg-surface p-3 shadow-sm">
+    <div v-for="t in items" :key="t.id" class="rounded-card border border-line bg-surface p-3 shadow-card">
       <div class="flex items-start justify-between gap-2">
-        <p class="min-w-0 truncate text-[13px] font-medium text-ink">{{ t.kind === 'lecture' ? '강의' : '면담 영상' }} · {{ t.label }}</p>
+        <p class="min-w-0 truncate text-[14px] font-medium text-ink">{{ t.kind === 'lecture' ? '강의' : '면담 영상' }} · {{ t.label }}</p>
         <button v-if="t.status === 'done' || t.status === 'canceled'" type="button" class="shrink-0 text-[12px] text-muted hover:text-ink" aria-label="닫기" @click="uploads.dismiss(t.id)">닫기</button>
       </div>
       <p class="mt-1 text-[12px]" :class="t.status === 'failed' ? 'text-negative' : 'text-muted'" :role="t.status === 'failed' ? 'alert' : undefined">{{ statusText(t) }}</p>
@@ -10,7 +10,7 @@
         <div class="h-full bg-accent transition-[width] duration-200" :style="{ width: `${Math.round(t.progress * 100)}%` }"></div>
       </div>
       <div v-if="active(t) || t.status === 'failed'" class="mt-2 flex gap-2">
-        <button v-if="t.status === 'failed'" type="button" class="h-8 rounded-control bg-primary px-3 text-[12px] font-medium text-white hover:bg-primaryHover" @click="uploads.retry(t.id)">다시 시도</button>
+        <button v-if="t.status === 'failed'" type="button" class="h-8 rounded-control bg-primary px-3 text-[12px] font-medium text-onPrimary hover:bg-primaryHover" @click="uploads.retry(t.id)">다시 시도</button>
         <button type="button" class="h-8 rounded-control btn-2 px-3 text-[12px] font-medium text-ink" @click="uploads.cancel(t.id)">취소</button>
       </div>
     </div>

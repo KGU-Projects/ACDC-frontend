@@ -1,46 +1,124 @@
-/* 0. 디자인 토큰 (Tailwind 색 이름은 index.html / tailwind.config.js에서 이 변수를 참조) */
+/* 0. 디자인 토큰: Civic Blue (라이트 기본, 다크는 [data-theme="dark"]가 같은 이름의 변수를 덮어쓴다)
+   Tailwind 색 이름은 index.html(CDN 인라인 = 실제 런타임 설정)과 tailwind.config.js에서 이 변수를 참조한다.
+   세 곳(style.css, index.html, tailwind.config.js)은 항상 같은 이름·값으로 유지한다.
+   색 규칙: 로고의 파랑(--primary)이 기본색이고, 상태색(positive/negative/warning)은 브랜드색과 분리한다. */
 :root {
-  /* tasteskill 앱 스타일 "Achromatic ledger" (seed 1053469820). 크롬은 먹색·회색만 쓰고,
-     색(공공 청색 #1d5fbf)은 로고, 진행 단계 트랙·점수 막대 같은 주 데이터, 포커스에만 쓴다. */
-  --ground: #f4f5f7;        /* 페이지·사이드바 바탕: 공문서 같은 아주 옅은 청회색(얼굴) */
-  --surface: #ffffff;       /* 카드·입력 표면 */
-  --rail: #f4f5f7;          /* 사이드바(열린 평면: 바탕과 같은 색) */
-  --ink: #0a0a0a;           /* 주 글자 */
-  --muted: #5f6166;         /* 보조 글자 (흰 6.3:1, 바탕 5.8:1, 활성 알약 5.0:1) */
-  --faint: #6b6b6b;         /* 약한 글자 (흰 5.3:1, 바탕 4.9:1) */
-  --line: #e5e7eb;          /* 카드·구분 1px 선 */
-  --rule: #eff1f4;          /* 카드 안쪽 줄 구분선 */
-  --control: #8f939a;       /* 입력 테두리 (흰 바탕 3.1:1) */
-  --dash: #c9ccd2;          /* 빈 상태 점선 테두리 */
-  --primary: #141414;       /* 화면당 하나뿐인 채움 버튼: 먹색 */
-  --primary-hover: #333333;
-  --secondary: #e8e9ec;     /* 보조 버튼: 회색 채움 (글자 먹색 16:1) */
-  --secondary-hover: #dcdee2;
-  --accent: #1d5fbf;        /* 데이터 색 하나: 진행 단계, 점수 막대, 포커스 (흰 6.1:1) */
-  --accent-tint: #eef3fb;   /* 색 안의 옅은 바탕(알약) */
-  --accent-line: #d4e0f4;
-  --track: #e3e5e9;         /* 진행 트랙·점수 막대의 빈 칸 */
-  --active: #e6e8ec;        /* 활성 메뉴·선택 행의 회색 알약 */
-  --topbar: #ffffff;        /* 상단 바 */
-  --hover: #eef0f3;         /* 목록 행·메뉴 hover */
-  --positive: #2e7d32;
-  --negative: #c4242a;
+  color-scheme: light;
+  --ground: #eef2f8;        /* 페이지·사이드바 바탕: 청색 기운의 오프화이트(순백 아님) */
+  --surface: #f8fafc;       /* 카드·입력 표면: 바탕보다 살짝 밝게(바탕 대비 1.07:1 + 선 + 그림자로 층 구분) */
+  --rail: #eef2f8;          /* 사이드바(바탕과 같은 열린 평면) */
+  --topbar: #f8fafc;        /* 상단 바 */
+  --ink: #0f1b2d;           /* 본문 (카드 16.5:1, 바탕 15.4:1) */
+  --muted: #4b5a70;         /* 보조 글자 (카드 6.7:1, 바탕 6.2:1, 옅은 청색 면 5.9:1) */
+  --faint: #5d6b80;         /* 약한 글자 (카드 5.2:1, 바탕 4.8:1) */
+  --line: #dbe3f0;          /* 카드·구분 1px 선 */
+  --rule: #e6ecf6;          /* 카드 안쪽 줄 구분선 */
+  --control: #7d8aa0;       /* 입력 테두리 (카드 3.3:1, 바탕 3.1:1) */
+  --dash: #bccae0;          /* 빈 상태 점선 테두리 */
+  --primary: #1d5fbf;       /* 기본 버튼·링크·포커스·진행 채움(카드 5.8:1) */
+  --primary-hover: #174c99;
+  --on-primary: #ffffff;    /* 기본색 위의 글자(6.1:1) */
+  --secondary: #e3e9f3;     /* 보조 버튼 채움 */
+  --secondary-hover: #d5dded;
+  --accent: #1d5fbf;        /* 데이터 색: 진행 단계, 점수 막대, 포커스 */
+  --accent-ink: #174c99;    /* 옅은 청색 면 위의 글자(7.0:1) */
+  --accent-tint: #e3edfb;   /* 옅은 청색 면: 활성 메뉴 알약 */
+  --accent-line: #c7d9f5;
+  --track: #dbe3f0;         /* 진행 트랙·점수 막대의 빈 칸 */
+  --active: #e3edfb;        /* 활성 메뉴 알약 */
+  --hover: #e6ecf6;         /* 목록 행·메뉴 hover */
+  --navy: #0e2a5a;          /* 진한 면: 히어로 카드 */
+  --on-navy: #ffffff;
+  --on-navy-muted: #c3d4f0; /* 진한 면 위 보조 글자(9.4:1) */
+  --navy-track: rgba(255, 255, 255, 0.22);
+  --navy-fill: #8fb4ec;     /* 진한 면 위 진행 채움(6.6:1) */
+  --navy-btn-bg: #ffffff;
+  --navy-btn-fg: #0e2a5a;
+  --logo-dark: #0e2a5a;     /* 로고 심볼의 진한 색 */
+  --logo-light: #1d5fbf;    /* 로고 심볼의 밝은 색, 워드마크 슬래시 */
+  --positive: #1b7a4b;      /* 긍정 (카드 5.1:1) */
+  --negative: #c4242a;      /* 오류 (카드 5.5:1) */
+  --on-negative: #ffffff;
+  --warning: #8a4b05;       /* 경고 글자 */
+  --warning-bg: #fff4e0;
+  --scrim: rgba(15, 27, 45, 0.45);
+  --shadow-card: 0 1px 2px rgba(15, 42, 90, 0.06);
+  --shadow-modal: 0 12px 32px rgba(15, 42, 90, 0.16);
+  --scroll-thumb: #bccae0;
+  --scroll-thumb-hover: #9fb1cc;
 
-  --pill-neutral-bg: #eeeeee;  --pill-neutral-fg: #3d3d3d;
-  --pill-accent-bg: #e8f0fb;   --pill-accent-fg: #174c99;
-  --pill-positive-bg: #dcfae5; --pill-positive-fg: #04250e;
-  --pill-negative-bg: #ffedea; --pill-negative-fg: #831c1e;
-  --pill-warning-bg: #fffbeb;  --pill-warning-fg: #92400e;
+  --pill-neutral-bg: #e4e9f2;  --pill-neutral-fg: #3a4659;
+  --pill-accent-bg: #e3edfb;   --pill-accent-fg: #174c99;
+  --pill-positive-bg: #dff3e8; --pill-positive-fg: #14603b;
+  --pill-negative-bg: #ffecea; --pill-negative-fg: #9a1c21;
+  --pill-warning-bg: #fff4e0;  --pill-warning-fg: #8a4b05;
 
-  /* 통화·숙지 화면의 어두운 무대 */
-  --stage-rgb: 14 16 21;       /* #0e1015, 알파 조합용 */
-  --stage-panel: #161a21;      /* 아바타 바탕 */
-  --stage-raised: #1b1f27;     /* 내 화면 바탕 */
-  --stage-ink: #e9ebf2;        /* 무대 위 밝은 말풍선·버튼 hover */
+  /* 통화·숙지 화면의 어두운 무대: 두 테마 모두 같은 어두운 색(테마에 따라 바뀌지 않는다) */
+  --stage-rgb: 10 18 33;       /* #0a1221, 알파 조합용 */
+  --stage-panel: #111b2e;      /* 아바타 바탕 */
+  --stage-raised: #16223a;     /* 내 화면 바탕 */
+  --stage-ink: #e6ecf5;        /* 무대 위 밝은 말풍선·버튼 hover */
   --stage-alert: #ff9a8f;      /* 무대 위 경고 글자 */
   --stage-ok: #8fb4ec;         /* 무대 위 정상·음량 표시 (연한 청색) */
   --stage-warn-bg: #f5e6c8;
   --stage-warn-fg: #6b4a00;
+  --stage-paper: #f8fafc;      /* 무대 위 밝은 입력창·버튼 바탕(고정) */
+  --stage-paper-ink: #0f1b2d;  /* 그 위의 글자(고정) */
+  --stage-paper-muted: #4b5a70;
+  --stage-control: #7d8aa0;    /* 무대 위 입력 테두리(고정) */
+}
+
+/* 다크: 같은 의미 토큰을 어두운 청색 계열로 덮어쓴다. 순흑·순백을 피하고 primary는 더 밝은 청색으로 올려 대비를 지킨다. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #0e1624;
+  --surface: #162133;       /* 바탕보다 밝은 면(1.12:1) */
+  --rail: #0e1624;
+  --topbar: #121c2c;
+  --ink: #e6ecf5;           /* 카드 13.6:1, 바탕 15.3:1 */
+  --muted: #a8b5c9;         /* 카드 7.8:1 */
+  --faint: #8c9ab0;         /* 카드 5.7:1, hover 5.1:1 */
+  --line: #26334a;
+  --rule: #1f2a3d;
+  --control: #7a89a3;       /* 카드 4.6:1 */
+  --dash: #3a4963;
+  --primary: #5b9cf2;       /* 카드 5.8:1 */
+  --primary-hover: #7cb0f5;
+  --on-primary: #08162e;    /* 기본색 위 글자 6.4:1 */
+  --secondary: #223149;
+  --secondary-hover: #2b3c58;
+  --accent: #5b9cf2;
+  --accent-ink: #9cc3f7;    /* 옅은 청색 면 위 7.1:1 */
+  --accent-tint: #1c3254;
+  --accent-line: #2c4a7a;
+  --track: #2a374d;
+  --active: #1c3254;
+  --hover: #1d2a40;
+  --navy: #1b3a72;
+  --on-navy: #f2f6fc;
+  --on-navy-muted: #c3d4f0;
+  --navy-track: rgba(255, 255, 255, 0.22);
+  --navy-fill: #8fb4ec;
+  --navy-btn-bg: #f2f6fc;
+  --navy-btn-fg: #0e2a5a;
+  --logo-dark: #e6eefb;
+  --logo-light: #5b9cf2;
+  --positive: #4cc38a;
+  --negative: #ff8a84;
+  --on-negative: #2b0a0c;   /* 오류색 위 글자 8.0:1 */
+  --warning: #f2b869;
+  --warning-bg: #3a2a12;
+  --scrim: rgba(3, 8, 16, 0.6);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-modal: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --scroll-thumb: #34445f;
+  --scroll-thumb-hover: #4a5e80;
+
+  --pill-neutral-bg: #223149;  --pill-neutral-fg: #c9d3e2;
+  --pill-accent-bg: #1c3254;   --pill-accent-fg: #9cc3f7;
+  --pill-positive-bg: #133524; --pill-positive-fg: #7fe0ae;
+  --pill-negative-bg: #3d1a1c; --pill-negative-fg: #ffa8a3;
+  --pill-warning-bg: #3a2a12;  --pill-warning-fg: #f2b869;
 }
 
 /* 1. Tailwind CSS 핵심 모듈 로드 */
@@ -57,6 +135,8 @@
     height: 100%;
     background-color: var(--ground);
     font-family: 'Pretendard Variable', Pretendard, system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
     color: var(--ink);
     font-variant-numeric: tabular-nums;
     /* 한국어는 어절 단위로 줄을 바꾼다("면/담"처럼 글자 중간에서 끊기지 않게) */
@@ -75,11 +155,11 @@
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: #cfd2d8;
+    background: var(--scroll-thumb);
     border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #b4b8c0;
+    background: var(--scroll-thumb-hover);
   }
 }
 
@@ -97,7 +177,7 @@
   height: 40px;
   padding: 0 12px;
   border: 1px solid var(--control);
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--surface);
   color: var(--ink);
   font-size: 14px;
@@ -118,25 +198,44 @@
   width: 100%;
   height: 40px;
   padding: 0 16px;
-  border-radius: 6px;
+  border-radius: 8px;
   font-size: 14px;
   font-weight: 500;
 }
 @media (max-width: 767px) {
   .btn-primary, .btn-secondary { height: 44px; }
 }
-.btn-primary { background: var(--primary); color: #fff; border: 1px solid var(--primary); }
+.btn-primary { background: var(--primary); color: var(--on-primary); border: 1px solid var(--primary); }
 .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
 .btn-secondary { background: var(--secondary); color: var(--ink); border: 1px solid var(--secondary); }
 .btn-secondary:hover:not(:disabled) { background: var(--secondary-hover); }
 
 /* 보조 버튼(회색 채움). 크기·여백은 각 자리에서 정한다. */
-.btn-2 { background: var(--secondary); color: var(--ink); font-weight: 500; border-radius: 6px; }
+.btn-2 { background: var(--secondary); color: var(--ink); font-weight: 500; border-radius: 8px; }
 .btn-2:hover:not(:disabled) { background: var(--secondary-hover); }
 .btn-2:disabled { opacity: 0.55; cursor: not-allowed; }
 .btn-primary:disabled,
 .btn-secondary:disabled { opacity: 0.55; cursor: not-allowed; }
 .link-text { color: var(--ink); font-weight: 500; text-decoration: underline; text-underline-offset: 2px; }
+
+/* 전환은 150ms ease-out. 색·테두리·그림자만 부드럽게 바꾼다. */
+a, button, input, textarea, select, summary {
+  transition: color 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out, box-shadow 150ms ease-out, opacity 150ms ease-out;
+}
+
+/* 진행 트랙: 첫 표시에만 600ms 동안 왼쪽에서 채운다(StageTrack이 .track-fill을 붙인다). */
+@keyframes track-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.track-fill { transform-origin: left center; animation: track-fill 600ms ease-out both; }
+
+/* 진한 면(히어로 카드): 안쪽 요소가 같은 토큰 이름(text-ink, text-muted, bg-accent, bg-track)을 쓰도록 값만 바꾼다. */
+.on-navy {
+  --ink: var(--on-navy);
+  --muted: var(--on-navy-muted);
+  --accent: var(--navy-fill);
+  --track: var(--navy-track);
+  background: var(--navy);
+  color: var(--on-navy);
+}
 
 /* 키보드 포커스는 어디서나 보이게 */
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -144,6 +243,6 @@
 
 /* 움직임 줄이기: 아바타 반복 애니메이션과 전환을 끈다(상태 표시는 정적으로 유지) */
 @media (prefers-reduced-motion: reduce) {
-  .eye-blink, .mouth-talk, .dot { animation: none !important; }
+  .eye-blink, .mouth-talk, .dot, .track-fill { animation: none !important; }
   *, *::before, *::after { transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

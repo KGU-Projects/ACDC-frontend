@@ -2,7 +2,7 @@
   <div>
     <PageHeader title="평가 이용 안내" subtitle="과제를 고른 뒤 제출하고 결과를 확인하기까지의 흐름입니다." />
 
-    <ol class="divide-y divide-rule rounded-card border border-line bg-surface">
+    <ol class="divide-y divide-rule rounded-card border border-line bg-surface shadow-card">
       <li v-for="(step, i) in steps" :key="step.title" class="grid gap-x-8 gap-y-1.5 px-5 py-5 md:grid-cols-[200px_minmax(0,1fr)] md:px-6">
         <h2 class="text-[16px] font-semibold leading-6 text-ink"><span class="sr-only">{{ i + 1 }}단계. </span>{{ step.title }}</h2>
         <ul class="max-w-[68ch] space-y-1.5">
@@ -12,7 +12,7 @@
     </ol>
 
     <!-- 결과까지 거치는 단계: 나의 응시 내역의 진행 트랙과 같은 그림 -->
-    <section class="mt-3 grid gap-x-8 gap-y-5 rounded-card border border-line bg-surface px-5 py-5 md:grid-cols-[200px_minmax(0,1fr)] md:px-6" aria-labelledby="guide-paths">
+    <section class="mt-3 grid gap-x-8 gap-y-5 rounded-card border border-line bg-surface px-5 py-5 md:grid-cols-[200px_minmax(0,1fr)] md:px-6 shadow-card" aria-labelledby="guide-paths">
       <h2 id="guide-paths" class="text-[16px] font-semibold leading-6 text-ink">결과까지의 단계</h2>
       <div class="grid gap-5 lg:grid-cols-2 lg:gap-8">
         <div>

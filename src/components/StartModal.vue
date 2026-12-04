@@ -1,13 +1,13 @@
 <template>
   <Modal :open="!!scenario" :title="scenario ? scenario.title : ''" @close="requestClose">
     <fieldset class="space-y-2" :disabled="starting">
-      <legend class="mb-2 text-[13px] font-medium text-ink">응시 방식</legend>
+      <legend class="mb-2 text-[14px] font-medium text-ink">응시 방식</legend>
 
       <label class="flex cursor-pointer items-start gap-3 rounded-control border px-3 py-3" :class="mode === 'PRACTICE' ? 'border-ink' : 'border-line hover:border-control'">
         <input v-model="mode" type="radio" name="start-mode" value="PRACTICE" class="mt-1 accent-accent" />
         <span>
           <span class="block text-[14px] font-medium text-ink">연습</span>
-          <span class="block text-[13px] text-muted">횟수 제한 없이 응시합니다. 채점이 끝나면(최대 1시간 이내) 결과를 확인할 수 있습니다.</span>
+          <span class="block text-[14px] text-muted">횟수 제한 없이 응시합니다. 채점이 끝나면(최대 1시간 이내) 결과를 확인할 수 있습니다.</span>
         </span>
       </label>
 
@@ -18,14 +18,14 @@
         <input v-model="mode" type="radio" name="start-mode" value="REAL" :disabled="realTaken" class="mt-1 accent-accent" aria-describedby="start-real-desc" />
         <span>
           <span class="block text-[14px] font-medium" :class="realTaken ? 'text-faint' : 'text-ink'">실전</span>
-          <span id="start-real-desc" class="block text-[13px]" :class="realTaken ? 'text-faint' : 'text-muted'">
+          <span id="start-real-desc" class="block text-[14px]" :class="realTaken ? 'text-faint' : 'text-muted'">
             {{ realTaken ? '이 과제는 이미 실전으로 응시했습니다. 실전은 과제당 1회만 가능합니다.' : '과제당 1회, 일시정지 없음, 결과는 공개 시각에 확인' }}
           </span>
         </span>
       </label>
     </fieldset>
 
-    <p v-if="error" class="mt-3 text-[13px] text-negative" role="alert">{{ error }}</p>
+    <p v-if="error" class="mt-3 text-[14px] text-negative" role="alert">{{ error }}</p>
 
     <template #footer>
       <button
@@ -36,7 +36,7 @@
       >취소</button>
       <button
         type="button"
-        class="h-11 rounded-control bg-primary px-4 text-[14px] font-medium text-white hover:bg-primaryHover disabled:opacity-60 md:h-10"
+        class="h-11 rounded-control bg-primary px-4 text-[14px] font-medium text-onPrimary hover:bg-primaryHover disabled:opacity-60 md:h-10"
         :disabled="starting"
         @click="submit"
       >{{ starting ? '시작하는 중…' : '시작하기' }}</button>
