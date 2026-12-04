@@ -16,13 +16,13 @@
         </div>
         <div v-if="phase === 'call'" class="flex shrink-0 items-center gap-3">
           <span class="text-[16px] font-semibold tabular-nums" :class="remaining <= 120 ? 'text-stageAlert' : 'text-white'" role="timer"><span class="sr-only">남은 시간 </span>{{ label }}</span>
-          <button @click="submit" :disabled="phase !== 'call' || submitting || sending" class="h-11 rounded-control bg-white px-4 text-[14px] font-medium text-ink hover:bg-stageInk disabled:opacity-50 md:h-9">
+          <button @click="submit" :disabled="phase !== 'call' || submitting || sending" class="h-11 rounded-control bg-stagePaper px-4 text-[14px] font-medium text-stagePaperInk hover:bg-stageInk disabled:opacity-50 md:h-9">
             {{ submitting ? '채점 중...' : '면담 종료·제출' }}
           </button>
         </div>
       </header>
 
-      <p v-if="errorMessage" :class="phase === 'call' ? 'fixed inset-x-0 top-14 z-50 mx-auto w-fit max-w-[90%] rounded-control bg-negative px-4 py-2 text-[13px] text-white' : 'border-b border-line bg-surface px-4 py-2 text-[13px] text-negative'" role="alert">{{ errorMessage }}</p>
+      <p v-if="errorMessage" :class="phase === 'call' ? 'fixed inset-x-0 top-14 z-50 mx-auto w-fit max-w-[90%] rounded-control bg-negative px-4 py-2 text-[14px] text-onNegative' : 'border-b border-line bg-surface px-4 py-2 text-[14px] text-negative'" role="alert">{{ errorMessage }}</p>
 
       <!-- 과제 숙지 -->
       <main v-if="phase === 'prep'" class="mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col p-4">
@@ -46,21 +46,21 @@
 
       <!-- 권한 요청: 카메라·마이크 스트림이 있어야 면담에 들어간다 -->
       <div v-else-if="phase === 'permission'" class="flex flex-1 items-start justify-center px-4 py-10 sm:items-center">
-        <div class="w-full max-w-lg rounded-card border border-line bg-surface p-6">
-          <h2 class="mb-1 text-[18px] font-semibold text-ink">카메라·마이크 확인</h2>
+        <div class="w-full max-w-lg rounded-card border border-line bg-surface p-6 shadow-card">
+          <h2 class="mb-1 text-[20px] font-semibold text-ink">카메라·마이크 확인</h2>
           <p v-if="permissionWarning" class="mb-2 text-[14px] font-medium text-negative" role="alert">{{ permissionWarning }}</p>
-          <p class="mb-4 text-[13px] leading-5 text-muted">
+          <p class="mb-4 text-[14px] leading-5 text-muted">
             역할수행은 영상통화 형식으로 진행되며, 평가를 위해 표정과 음성 특징을 분석합니다.<br />
             면담 영상을 녹화해 제출 후 서버로 보내 시선·표정 분석에 사용합니다. 면담 중에는 얼굴 이미지 정보와 음량·발화 시간 같은 수치도 서버로 보냅니다.
           </p>
           <div class="relative mb-4 aspect-video overflow-hidden rounded-card bg-stage">
             <video ref="gateVideoRef" autoplay muted playsinline class="h-full w-full -scale-x-100 object-cover"></video>
-            <p v-if="requesting" class="absolute inset-0 flex items-center justify-center px-6 text-[13px] text-white/85">카메라와 마이크를 확인하는 중...</p>
-            <p v-else-if="!mediaStream" class="absolute inset-0 flex items-center justify-center px-6 text-[13px] text-white/75">미리보기를 불러오지 못했습니다</p>
+            <p v-if="requesting" class="absolute inset-0 flex items-center justify-center px-6 text-[14px] text-white/85">카메라와 마이크를 확인하는 중...</p>
+            <p v-else-if="!mediaStream" class="absolute inset-0 flex items-center justify-center px-6 text-[14px] text-white/75">미리보기를 불러오지 못했습니다</p>
           </div>
           <p v-if="mediaError" class="mb-4 text-[14px] leading-6 text-negative">{{ mediaError }}</p>
           <div class="flex flex-col gap-2 sm:flex-row">
-            <button @click="retryFromPermission" :disabled="requesting" class="h-11 rounded-control bg-primary px-5 text-[14px] font-medium text-white hover:bg-primaryHover disabled:opacity-50 md:h-10">다시 요청</button>
+            <button @click="retryFromPermission" :disabled="requesting" class="h-11 rounded-control bg-primary px-5 text-[14px] font-medium text-onPrimary hover:bg-primaryHover disabled:opacity-50 md:h-10">다시 요청</button>
             <button @click="leave" class="h-11 rounded-control btn-2 px-5 text-[14px] font-medium text-ink md:h-10">홈으로</button>
           </div>
         </div>
@@ -68,22 +68,22 @@
 
       <!-- 면담 영상 업로드: 제출은 이미 끝났고, 녹화본을 서버로 보내는 중이다 -->
       <div v-else-if="phase === 'upload'" class="flex flex-1 items-start justify-center px-4 py-10 sm:items-center">
-        <div class="w-full max-w-lg rounded-card border border-line bg-surface p-6" role="status" aria-live="polite">
-          <h2 class="mb-1 text-[18px] font-semibold text-ink">{{ uploadFailed ? '영상 업로드에 실패했습니다' : '면담 영상을 업로드하는 중입니다' }}</h2>
-          <p class="mb-4 text-[13px] leading-5 text-muted">
+        <div class="w-full max-w-lg rounded-card border border-line bg-surface p-6 shadow-card" role="status" aria-live="polite">
+          <h2 class="mb-1 text-[20px] font-semibold text-ink">{{ uploadFailed ? '영상 업로드에 실패했습니다' : '면담 영상을 업로드하는 중입니다' }}</h2>
+          <p class="mb-4 text-[14px] leading-5 text-muted">
             답안 제출은 완료되었습니다. 영상은 시선·표정 분석에 사용되며, 올리지 못해도 영상 없이 채점됩니다.
           </p>
           <template v-if="!uploadFailed">
             <div class="mb-2 h-2 overflow-hidden rounded-chip bg-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="Math.round(uploadProgress * 100)" aria-label="영상 업로드 진행률">
               <div class="h-full bg-accent transition-[width] duration-200" :style="{ width: `${Math.round(uploadProgress * 100)}%` }"></div>
             </div>
-            <p class="text-[13px] tabular-nums text-ink">{{ Math.round(uploadProgress * 100) }}%</p>
+            <p class="text-[14px] tabular-nums text-ink">{{ Math.round(uploadProgress * 100) }}%</p>
             <p class="mt-3 text-[14px] font-medium text-ink">창을 닫지 마세요.</p>
           </template>
           <template v-else>
             <p class="mb-4 text-[14px] leading-6 text-negative" role="alert">{{ uploadError }}</p>
             <div class="flex flex-col gap-2 sm:flex-row">
-              <button @click="uploadPending" class="h-11 rounded-control bg-primary px-5 text-[14px] font-medium text-white hover:bg-primaryHover md:h-10">다시 업로드</button>
+              <button @click="uploadPending" class="h-11 rounded-control bg-primary px-5 text-[14px] font-medium text-onPrimary hover:bg-primaryHover md:h-10">다시 업로드</button>
               <button @click="skipUpload" class="h-11 rounded-control btn-2 px-5 text-[14px] font-medium text-ink md:h-10">영상 없이 계속</button>
             </div>
           </template>
@@ -109,7 +109,7 @@
           />
         </div>
         <button @click="chatOpen = !chatOpen" class="absolute bottom-3 left-3 z-30 h-11 rounded-control border border-white/40 bg-stage/85 px-4 text-[14px] font-medium text-white lg:hidden" :class="chatOpen ? 'hidden' : ''">채팅 열기</button>
-        <button v-if="chatOpen" @click="chatOpen = false" class="absolute left-[calc(85%-2.75rem)] top-14 z-30 flex h-11 w-11 items-center justify-center rounded-control bg-stage/85 text-[18px] text-white sm:left-[calc(50%-2.75rem)] lg:hidden" aria-label="채팅 접기">×</button>
+        <button v-if="chatOpen" @click="chatOpen = false" class="absolute left-[calc(85%-2.75rem)] top-14 z-30 flex h-11 w-11 items-center justify-center rounded-control bg-stage/85 text-[20px] text-white sm:left-[calc(50%-2.75rem)] lg:hidden" aria-label="채팅 접기">×</button>
 
         <div class="absolute bottom-3 right-3 z-30 aspect-video w-64 overflow-hidden rounded-card border border-white/60 bg-stageRaised transition-opacity sm:w-[26rem]" :class="chatOpen ? 'max-sm:pointer-events-none max-sm:opacity-0' : ''" data-testid="self-view">
           <video ref="selfVideoRef" autoplay muted playsinline class="h-full w-full -scale-x-100 object-cover"></video>

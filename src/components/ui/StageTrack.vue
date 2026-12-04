@@ -7,7 +7,7 @@
         v-for="(step, i) in steps"
         :key="step"
         class="flex-1 rounded-full"
-        :class="[size === 'full' ? 'h-1.5' : 'h-1', segClass(i)]"
+        :class="[size === 'full' ? 'h-1.5' : 'h-1', segClass(i), animate && i <= current ? 'track-fill' : '']"
       ></span>
     </div>
     <div v-if="size === 'full'" class="mt-2 flex gap-[3px] text-[12px] leading-4" aria-hidden="true">
@@ -24,6 +24,9 @@
 <script setup>
 import { computed } from 'vue';
 
+// 채움 애니메이션(600ms)은 이 페이지 로드에서 처음 그려지는 트랙에만 한 번 쓴다.
+let firstPaintAt = 0;
+
 // 표시 전용. stage가 없으면(preview) 모든 칸을 회색으로 두고 단계 이름만 보인다(이용 안내).
 const props = defineProps({
   stage: { type: String, default: '' },
@@ -31,6 +34,12 @@ const props = defineProps({
   size: { type: String, default: 'row', validator: (v) => ['row', 'full'].includes(v) },
   preview: { type: Boolean, default: false }
 });
+
+const animate = (() => {
+  const now = Date.now();
+  if (!firstPaintAt) firstPaintAt = now;
+  return now - firstPaintAt < 200;
+})();
 
 const PRACTICE_STEPS = ['응시', 'AI 채점', '결과'];
 const REAL_STEPS = ['응시', 'AI 채점', 'FT 검토', '공개 대기', '결과'];

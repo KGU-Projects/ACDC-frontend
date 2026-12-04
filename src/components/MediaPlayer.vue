@@ -12,12 +12,12 @@
         class="aspect-video w-full bg-black"
         @error="onVideoError"
       ></video>
-      <div v-else class="flex aspect-video items-center justify-center px-6 text-center text-[13px] text-white/80">
+      <div v-else class="flex aspect-video items-center justify-center px-6 text-center text-[14px] text-white/80">
         <span v-if="loading" role="status">영상을 불러오는 중...</span>
-        <button v-else type="button" class="h-11 rounded-control bg-white px-5 text-[14px] font-medium text-ink hover:bg-stageInk md:h-10" @click="load">영상 재생 준비</button>
+        <button v-else type="button" class="h-11 rounded-control bg-stagePaper px-5 text-[14px] font-medium text-stagePaperInk hover:bg-stageInk md:h-10" @click="load">영상 재생 준비</button>
       </div>
     </div>
-    <p v-if="error" class="mt-2 text-[13px] text-negative" role="alert">{{ error }}</p>
+    <p v-if="error" class="mt-2 text-[14px] text-negative" role="alert">{{ error }}</p>
     <div class="mt-3 flex flex-wrap items-center gap-2">
       <button type="button" :disabled="downloading" class="h-11 rounded-control btn-2 px-4 text-[14px] font-medium text-ink disabled:opacity-50 md:h-9" @click="download">{{ downloading ? '준비 중...' : '다운로드' }}</button>
       <slot name="actions" />

@@ -3,7 +3,7 @@
     <svg :width="s.icon" :height="s.icon" viewBox="0 0 32 32" fill="none" aria-hidden="true" class="shrink-0">
       <path d="M4 28 L13 6 L22 28" stroke="var(--ink)" stroke-width="3.6" stroke-linejoin="miter" stroke-linecap="butt" />
       <path d="M8 21 H18" stroke="var(--ink)" stroke-width="3.2" />
-      <path d="M16.5 14 L28 3.5 M20.5 3.5 H28 V11" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="square" stroke-linejoin="miter" />
+      <path d="M16.5 14 L28 3.5 M20.5 3.5 H28 V11" stroke="var(--primary)" stroke-width="2.8" stroke-linecap="square" stroke-linejoin="miter" />
     </svg>
     <span class="inline-flex flex-col leading-none">
       <span class="font-semibold tracking-[-0.02em] text-ink" :class="s.word">AC/DC</span>
@@ -21,8 +21,8 @@ const props = defineProps({
 });
 const SIZES = {
   sm: { icon: 24, gap: 'gap-1.5', word: 'text-[16px]', sub: 'mt-0.5 text-[12px]' },
-  md: { icon: 40, gap: 'gap-2.5', word: 'text-[22px]', sub: 'mt-1 text-[12px]' },
-  lg: { icon: 60, gap: 'gap-3.5', word: 'text-[32px]', sub: 'mt-1.5 text-[14px]' }
+  md: { icon: 40, gap: 'gap-2.5', word: 'text-[20px]', sub: 'mt-1 text-[12px]' },
+  lg: { icon: 60, gap: 'gap-3.5', word: 'text-[28px]', sub: 'mt-1.5 text-[14px]' }
 };
 const s = computed(() => SIZES[props.size]);
 </script>

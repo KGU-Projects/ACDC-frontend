@@ -1,5 +1,5 @@
 <template>
-  <ul class="divide-y divide-rule rounded-card border border-line bg-surface">
+  <ul class="divide-y divide-rule rounded-card border border-line bg-surface shadow-card">
     <li v-for="s in sessions" :key="s.id">
       <component
         :is="clickable(s) ? 'button' : 'div'"

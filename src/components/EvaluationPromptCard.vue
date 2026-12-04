@@ -1,59 +1,59 @@
 <template>
-  <div class="rounded-card border border-line bg-surface p-5">
+  <div class="rounded-card border border-line bg-surface p-6 shadow-card">
     <div class="mb-1 flex flex-wrap items-baseline justify-between gap-2">
-      <h3 class="text-[15px] font-semibold text-ink">평가 프롬프트</h3>
+      <h3 class="text-[16px] font-semibold text-ink">평가 프롬프트</h3>
       <StatusPill :tone="status.tone" :label="status.label" />
     </div>
-    <p class="mb-3 text-[13px] text-muted">{{ status.hint }}</p>
+    <p class="mb-3 text-[14px] text-muted">{{ status.hint }}</p>
 
     <details class="mb-3">
-      <summary class="cursor-pointer text-[13px] font-medium text-ink">추가 자료 (선택)</summary>
+      <summary class="cursor-pointer text-[14px] font-medium text-ink">추가 자료 (선택)</summary>
       <div class="mt-3">
         <ScenarioSourceInput id-prefix="prompt" v-model:text="source.sourceText" v-model:files="source.files" :disabled="generating" />
       </div>
     </details>
 
     <div class="flex flex-wrap items-center gap-3">
-      <button @click="generate()" :disabled="generating || saving || !hasRubric" class="h-11 rounded-control bg-primary px-5 text-[14px] font-medium text-white hover:bg-primaryHover disabled:opacity-50 md:h-10">{{ generating ? '생성 중...' : '프롬프트 생성' }}</button>
+      <button @click="generate()" :disabled="generating || saving || !hasRubric" class="h-11 rounded-control bg-primary px-5 text-[14px] font-medium text-onPrimary hover:bg-primaryHover disabled:opacity-50 md:h-10">{{ generating ? '생성 중...' : '프롬프트 생성' }}</button>
       <button v-if="!draft" @click="startManual" :disabled="generating" class="h-11 rounded-control btn-2 px-4 text-[14px] font-medium text-ink disabled:opacity-50 md:h-10">직접 입력</button>
-      <span v-if="generating" class="text-[13px] text-muted" role="status">AI가 평가 프롬프트를 만드는 중입니다. 수십 초에서 수 분이 걸릴 수 있으니 이 화면을 닫지 마세요.</span>
-      <span v-else-if="!hasRubric" class="text-[13px] text-muted">채점기준을 먼저 저장해야 생성할 수 있습니다.</span>
+      <span v-if="generating" class="text-[14px] text-muted" role="status">AI가 평가 프롬프트를 만드는 중입니다. 수십 초에서 수 분이 걸릴 수 있으니 이 화면을 닫지 마세요.</span>
+      <span v-else-if="!hasRubric" class="text-[14px] text-muted">채점기준을 먼저 저장해야 생성할 수 있습니다.</span>
     </div>
-    <p v-if="message" class="mt-3 text-[13px]" :class="messageError ? 'text-negative' : 'text-positive'" :role="messageError ? 'alert' : 'status'">{{ message }}</p>
+    <p v-if="message" class="mt-3 text-[14px]" :class="messageError ? 'text-negative' : 'text-positive'" :role="messageError ? 'alert' : 'status'">{{ message }}</p>
 
     <!-- 저장 전 초안 -->
     <div v-if="draft" class="mt-4 border-t border-rule pt-4">
       <h4 class="mb-2 text-[14px] font-semibold text-ink">{{ draft.manual ? '프롬프트 직접 입력' : '프롬프트 미리보기 (저장 전)' }}</h4>
       <div v-if="draft.preview" class="mb-3">
-        <p class="mb-1 text-[13px] font-medium text-muted">요약</p>
-        <pre class="max-h-60 overflow-auto whitespace-pre-wrap rounded-control bg-ground p-3 text-[13px] leading-6 text-ink">{{ draft.preview }}</pre>
+        <p class="mb-1 text-[14px] font-medium text-muted">요약</p>
+        <pre class="max-h-60 overflow-auto whitespace-pre-wrap rounded-control bg-ground p-3 text-[14px] leading-6 text-ink">{{ draft.preview }}</pre>
         <p v-if="edited" class="mt-1 text-[12px] text-muted">아래 내용을 고쳐서 이 요약은 저장되지 않습니다.</p>
       </div>
-      <label for="prompt-json" class="mb-1 block text-[13px] font-medium text-muted">프롬프트 (JSON)</label>
+      <label for="prompt-json" class="mb-1 block text-[14px] font-medium text-muted">프롬프트 (JSON)</label>
       <textarea id="prompt-json" v-model="draft.text" rows="14" spellcheck="false" :disabled="saving" class="w-full resize-y rounded-control border border-control bg-surface p-3 font-mono text-[12px] leading-5 text-ink focus-visible:border-accent disabled:bg-ground" :aria-invalid="parsed.error ? 'true' : undefined" aria-describedby="prompt-json-error"></textarea>
       <p id="prompt-json-error" class="mt-1 text-[12px] text-negative">{{ parsed.error }}</p>
       <div class="mt-3 flex gap-2">
-        <button @click="save" :disabled="saving || Boolean(parsed.error)" class="h-11 rounded-control bg-primary px-5 text-[14px] font-medium text-white hover:bg-primaryHover disabled:opacity-50 md:h-10">{{ saving ? '저장 중...' : '저장하고 사용' }}</button>
+        <button @click="save" :disabled="saving || Boolean(parsed.error)" class="h-11 rounded-control bg-primary px-5 text-[14px] font-medium text-onPrimary hover:bg-primaryHover disabled:opacity-50 md:h-10">{{ saving ? '저장 중...' : '저장하고 사용' }}</button>
         <button @click="draft = null" :disabled="saving" class="h-11 rounded-control btn-2 px-4 text-[14px] font-medium text-ink disabled:opacity-50 md:h-10">버리기</button>
       </div>
     </div>
 
     <!-- 저장된 버전 -->
-    <p v-if="listError" class="mt-4 text-[13px] text-negative" role="alert">{{ listError }}</p>
+    <p v-if="listError" class="mt-4 text-[14px] text-negative" role="alert">{{ listError }}</p>
     <ul v-else-if="versions.length" class="mt-4 divide-y divide-rule border-t border-rule">
       <li v-for="v in versions" :key="v.id" class="py-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="flex flex-wrap items-center gap-2 text-[13px] text-ink">
+          <span class="flex flex-wrap items-center gap-2 text-[14px] text-ink">
             <span class="font-medium tabular-nums">v{{ v.version }}</span>
             <span class="text-muted tabular-nums">{{ formatDate(v.createdAt) }}</span>
             <StatusPill v-if="v.active && !v.stale" tone="accent" label="사용 중" />
             <StatusPill v-if="v.stale" tone="warning" label="이전 과제 기준" />
           </span>
-          <button @click="setActive(v, !v.active)" :disabled="saving || (!v.active && v.stale)" class="h-11 rounded-control btn-2 px-3 text-[13px] font-medium text-ink disabled:opacity-50 md:h-9">{{ v.active ? '사용 중지' : '이 버전 사용' }}</button>
+          <button @click="setActive(v, !v.active)" :disabled="saving || (!v.active && v.stale)" class="h-11 rounded-control btn-2 px-3 text-[14px] font-medium text-ink disabled:opacity-50 md:h-9">{{ v.active ? '사용 중지' : '이 버전 사용' }}</button>
         </div>
         <details class="mt-1">
           <summary class="cursor-pointer text-[12px] text-muted">내용 보기</summary>
-          <pre v-if="v.preview" class="mt-2 max-h-60 overflow-auto whitespace-pre-wrap rounded-control bg-ground p-3 text-[13px] leading-6 text-ink">{{ v.preview }}</pre>
+          <pre v-if="v.preview" class="mt-2 max-h-60 overflow-auto whitespace-pre-wrap rounded-control bg-ground p-3 text-[14px] leading-6 text-ink">{{ v.preview }}</pre>
           <pre class="mt-2 max-h-80 overflow-auto whitespace-pre-wrap rounded-control bg-ground p-3 text-[12px] leading-5 text-ink">{{ pretty(v.prompt) }}</pre>
         </details>
       </li>

@@ -2,7 +2,7 @@
   <div>
     <PageHeader title="자주 묻는 질문" />
 
-    <ul class="divide-y divide-rule rounded-card border border-line bg-surface">
+    <ul class="divide-y divide-rule rounded-card border border-line bg-surface shadow-card">
       <li v-for="(item, i) in items" :key="item.q">
         <h2>
           <button
@@ -10,7 +10,7 @@
             :id="`faq-q-${i}`"
             :aria-expanded="openIndex === i"
             :aria-controls="`faq-a-${i}`"
-            class="flex min-h-[48px] w-full items-center justify-between gap-4 px-4 py-3 text-left text-[15px] font-medium text-ink hover:bg-hover sm:px-5"
+            class="flex min-h-[48px] w-full items-center justify-between gap-4 px-4 py-3 text-left text-[16px] font-medium text-ink hover:bg-hover sm:px-5"
             @click="openIndex = openIndex === i ? -1 : i"
           >
             <span>{{ item.q }}</span>

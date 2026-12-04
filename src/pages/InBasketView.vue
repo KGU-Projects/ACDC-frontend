@@ -17,16 +17,16 @@
           <button v-if="session.mode === 'PRACTICE'" @click="saveAndLeave" :disabled="submitting || leaving" class="h-11 rounded-control btn-2 px-3 text-[14px] font-medium text-ink disabled:opacity-50 md:h-9">
             {{ leaving ? '저장 중...' : '임시 저장 후 나가기' }}
           </button>
-          <button @click="submit" :disabled="submitting || leaving" class="h-11 rounded-control bg-primary px-5 text-[14px] font-medium text-white hover:bg-primaryHover disabled:opacity-50 md:h-9">
+          <button @click="submit" :disabled="submitting || leaving" class="h-11 rounded-control bg-primary px-5 text-[14px] font-medium text-onPrimary hover:bg-primaryHover disabled:opacity-50 md:h-9">
             {{ submitting ? '제출 중...' : '제출' }}
           </button>
         </div>
       </header>
 
-      <p v-if="errorMessage" class="border-b border-line bg-surface px-4 py-2 text-[13px] text-negative" role="alert">{{ errorMessage }}</p>
+      <p v-if="errorMessage" class="border-b border-line bg-surface px-4 py-2 text-[14px] text-negative" role="alert">{{ errorMessage }}</p>
 
       <div class="grid flex-1 grid-cols-1 gap-4 p-4 lg:min-h-0 lg:grid-cols-2">
-        <section class="flex min-h-[60vh] flex-col rounded-card border border-line bg-surface lg:min-h-0" aria-label="평가 자료">
+        <section class="flex min-h-[60vh] flex-col rounded-card border border-line bg-surface lg:min-h-0 shadow-card" aria-label="평가 자료">
           <div class="flex shrink-0 gap-1 overflow-x-auto border-b border-line px-2">
             <button
               v-for="t in tabs"
@@ -36,7 +36,7 @@
               class="-mb-px h-11 shrink-0 whitespace-nowrap border-b-2 px-3 text-[14px] md:h-10"
               :class="tab === t.key ? 'border-ink font-medium text-ink' : 'border-transparent text-muted hover:text-ink'"
             >{{ t.label }}</button>
-            <a v-if="tab === 'pdf'" :href="scenario.materialsPdf" target="_blank" rel="noopener" class="ml-auto flex shrink-0 items-center whitespace-nowrap px-3 text-[13px] text-muted underline underline-offset-2 hover:text-ink">새 탭에서 열기</a>
+            <a v-if="tab === 'pdf'" :href="scenario.materialsPdf" target="_blank" rel="noopener" class="ml-auto flex shrink-0 items-center whitespace-nowrap px-3 text-[14px] text-muted underline underline-offset-2 hover:text-ink">새 탭에서 열기</a>
           </div>
 
           <div class="min-h-0 flex-1 text-[14px] leading-6 text-ink" :class="tab === 'pdf' ? 'overflow-hidden' : 'overflow-y-auto p-5'">
@@ -68,7 +68,7 @@
           </div>
         </section>
 
-        <section class="flex min-h-[60vh] flex-col rounded-card border border-line bg-surface p-4 lg:min-h-0">
+        <section class="flex min-h-[60vh] flex-col rounded-card border border-line bg-surface p-4 lg:min-h-0 shadow-card">
           <label for="answer" class="mb-2 text-[14px] font-semibold text-ink">답안</label>
           <textarea id="answer" v-model="answer" @input="scheduleSave" :disabled="submitting || leaving" class="w-full flex-1 resize-none rounded-control border border-control bg-surface p-3 text-[14px] leading-6 text-ink placeholder:text-faint disabled:bg-ground" :placeholder="scenario.answerTemplate || '답안을 작성하세요.'"></textarea>
         </section>

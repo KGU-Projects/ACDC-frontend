@@ -3,8 +3,8 @@
     <div class="w-full max-w-[400px]">
       <div class="mb-8"><BrandMark size="lg" /></div>
 
-      <div class="rounded-card border border-line bg-surface p-6 sm:p-8" role="status" aria-live="polite">
-        <h1 class="text-[24px] font-semibold leading-8 tracking-[-0.02em]" :class="isError ? 'text-negative' : 'text-ink'">
+      <div class="rounded-card border border-line bg-surface p-6 sm:p-8 shadow-card" role="status" aria-live="polite">
+        <h1 class="text-[28px] font-semibold leading-9 tracking-[-0.02em]" :class="isError ? 'text-negative' : 'text-ink'">
           {{ statusTitle }}
         </h1>
         <p class="mt-2 text-[14px] leading-relaxed text-muted" v-html="statusDesc"></p>

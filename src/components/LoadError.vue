@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-col items-center justify-center gap-3 rounded-card border border-line bg-surface px-4 py-10 text-center" role="alert">
+  <div class="flex flex-col items-center justify-center gap-3 rounded-card border border-line bg-surface px-4 py-10 text-center shadow-card" role="alert">
     <p class="text-[14px] text-muted">{{ message }}</p>
     <button
       type="button"

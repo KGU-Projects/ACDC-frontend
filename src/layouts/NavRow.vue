@@ -4,11 +4,11 @@
     class="flex items-center gap-2.5 rounded-control px-3 text-[14px]"
     :class="[
       mobile ? 'h-11' : 'h-8',
-      active ? 'bg-active font-medium text-ink' : 'text-muted hover:bg-hover hover:text-ink'
+      active ? 'bg-accentTint font-medium text-accentInk' : 'text-muted hover:bg-hover hover:text-ink'
     ]"
     :aria-current="active ? 'page' : undefined"
   >
-    <AppIcon :name="item.icon" :size="16" :class="active ? 'text-ink' : ''" />
+    <AppIcon :name="item.icon" :size="16" :class="active ? 'text-accentInk' : ''" />
     <span class="flex-1">{{ item.label }}</span>
     <span
       v-if="badge"

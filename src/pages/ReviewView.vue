@@ -3,32 +3,32 @@
     <PageHeader title="FT 검토" subtitle="채점된 응시 건을 검토해 최종 점수를 확정하고, 과제별 결과 공개 시각을 정합니다." />
 
     <!-- 넓은 화면: 왼쪽 검토 목록(+공개 시각), 오른쪽 선택한 건의 상세. 좁은 화면은 위아래로 쌓는다. -->
-    <div class="grid items-start gap-3 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
+    <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
       <div class="min-w-0 space-y-3">
-        <section class="rounded-card border border-line bg-surface p-5" aria-labelledby="review-title">
+        <section class="rounded-card border border-line bg-surface p-6 shadow-card" aria-labelledby="review-title">
           <div class="mb-3 flex items-baseline justify-between gap-3">
             <h2 id="review-title" class="text-[16px] font-semibold text-ink">검토 목록</h2>
             <span class="text-[12px] text-muted tabular-nums">FT 검토 대기 {{ reviews.filter((r) => r.stage === 'FT_REVIEW').length }}건 · 전체 {{ reviews.length }}건</span>
           </div>
-          <p v-if="listError" class="mb-3 text-[13px] text-negative" role="alert">{{ listError }}</p>
-          <p v-if="!reviews.length && !listError" class="rounded-card border border-dashed border-dash px-4 py-3 text-[13px] text-muted">검토 대상 세션이 없습니다.</p>
+          <p v-if="listError" class="mb-3 text-[14px] text-negative" role="alert">{{ listError }}</p>
+          <p v-if="!reviews.length && !listError" class="rounded-card border border-dashed border-dash px-4 py-3 text-[14px] text-muted">검토 대상 세션이 없습니다.</p>
           <ul class="-mx-2 space-y-0.5">
             <li v-for="r in reviews" :key="r.id" class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-control px-2 py-1.5" :class="r.id === selectedId ? 'bg-active' : 'hover:bg-hover'">
               <button @click="select(r)" :aria-current="r.id === selectedId ? 'true' : undefined" class="min-h-11 min-w-0 flex-1 basis-48 text-left" :class="r.id === selectedId ? 'font-medium' : ''">
                 <span class="block truncate text-[14px] font-medium text-ink">{{ r.scenarioTitle }}</span>
                 <span class="block truncate text-[12px] text-muted">{{ r.participantName }} · {{ r.scenarioType === 'IN_BASKET' ? '서류함' : '역할수행' }} · {{ formatDate(r.endedAt) }}</span>
               </button>
-              <button v-if="r.stage === 'FAILED'" @click="requeue(r)" :disabled="requeueingId === r.id" class="h-11 rounded-control btn-2 px-3 text-[13px] font-medium text-negative disabled:opacity-50 md:h-8">재채점 요청</button>
+              <button v-if="r.stage === 'FAILED'" @click="requeue(r)" :disabled="requeueingId === r.id" class="h-11 rounded-control btn-2 px-3 text-[14px] font-medium text-negative disabled:opacity-50 md:h-8">재채점 요청</button>
               <StatusPill :tone="toneOf(r.stage)" :label="STAGE_LABELS[r.stage] || r.stage" />
             </li>
           </ul>
         </section>
 
-        <section class="rounded-card border border-line bg-surface p-5" aria-labelledby="release-title">
+        <section class="rounded-card border border-line bg-surface p-6 shadow-card" aria-labelledby="release-title">
           <h2 id="release-title" class="text-[16px] font-semibold text-ink">결과 공개 시각</h2>
-          <p class="mb-3 mt-1 text-[13px] text-muted">과제별 설정이며 실전 응시 결과에 적용됩니다. 이미 지난 공개 시각을 더 늦출 수는 없습니다.</p>
-          <p v-if="releaseMessage" class="mb-3 text-[13px]" :class="releaseError ? 'text-negative' : 'text-positive'" role="status">{{ releaseMessage }}</p>
-          <p v-if="!scenarios.length" class="rounded-card border border-dashed border-dash px-4 py-3 text-[13px] text-muted">등록된 과제가 없습니다.</p>
+          <p class="mb-3 mt-1 text-[14px] text-muted">과제별 설정이며 실전 응시 결과에 적용됩니다. 이미 지난 공개 시각을 더 늦출 수는 없습니다.</p>
+          <p v-if="releaseMessage" class="mb-3 text-[14px]" :class="releaseError ? 'text-negative' : 'text-positive'" role="status">{{ releaseMessage }}</p>
+          <p v-if="!scenarios.length" class="rounded-card border border-dashed border-dash px-4 py-3 text-[14px] text-muted">등록된 과제가 없습니다.</p>
           <ul class="divide-y divide-rule border-t border-rule">
             <li v-for="s in scenarios" :key="s.id" class="py-3">
               <span class="block text-[14px] font-medium text-ink">{{ s.title }}</span>
@@ -43,10 +43,10 @@
       </div>
 
       <section v-if="selectedId" class="min-w-0 space-y-3" aria-label="검토 상세">
-        <p v-if="detailError" class="rounded-card border border-line bg-surface px-5 py-6 text-[14px] text-negative" role="alert">{{ detailError }}</p>
-        <div v-else-if="!detail" class="rounded-card border border-line bg-surface p-5" aria-busy="true" aria-label="불러오는 중"><div class="h-5 w-24 rounded-chip bg-rule"></div><div class="mt-4 h-4 w-full rounded-chip bg-rule"></div><div class="mt-2 h-4 w-4/5 rounded-chip bg-rule"></div></div>
+        <p v-if="detailError" class="rounded-card border border-line bg-surface px-5 py-6 text-[14px] text-negative shadow-card" role="alert">{{ detailError }}</p>
+        <div v-else-if="!detail" class="rounded-card border border-line bg-surface p-6 shadow-card" aria-busy="true" aria-label="불러오는 중"><div class="h-5 w-24 rounded-chip bg-rule"></div><div class="mt-4 h-4 w-full rounded-chip bg-rule"></div><div class="mt-2 h-4 w-4/5 rounded-chip bg-rule"></div></div>
         <template v-else>
-          <div class="rounded-card border border-line bg-surface p-5">
+          <div class="rounded-card border border-line bg-surface p-6 shadow-card">
             <h2 class="mb-3 text-[16px] font-semibold text-ink">{{ detail.scenarioType === 'IN_BASKET' ? '제출 답안' : '대화 기록' }}</h2>
             <ul v-if="detail.scenarioType === 'ROLE_PLAY'" class="space-y-2">
               <li v-for="t in detail.turns || []" :key="t.seq" class="whitespace-pre-wrap text-[14px] leading-6">
@@ -57,18 +57,18 @@
             <p v-else class="whitespace-pre-wrap text-[14px] leading-6 text-ink">{{ detail.answer }}</p>
           </div>
 
-          <p v-if="recordingNotice(detail.recordingStatus)" class="text-[13px]" :class="recordingNotice(detail.recordingStatus).tone === 'negative' ? 'text-negative' : 'text-muted'">{{ recordingNotice(detail.recordingStatus).text }}</p>
+          <p v-if="recordingNotice(detail.recordingStatus)" class="text-[14px]" :class="recordingNotice(detail.recordingStatus).tone === 'negative' ? 'text-negative' : 'text-muted'">{{ recordingNotice(detail.recordingStatus).text }}</p>
           <NonverbalTable :features="detail.nonverbalFeatures" />
 
           <RecordingSection v-if="detail.recordingAvailable" :key="selectedId" :session-id="selectedId" />
 
           <p v-if="detail.evaluationPromptVersion" class="text-[12px] text-muted tabular-nums">평가 프롬프트 v{{ detail.evaluationPromptVersion }}로 채점했습니다.</p>
-          <p v-if="!editable" class="text-[13px] text-muted">읽기 전용입니다{{ detail.status === 'SCORED' ? '' : ' (검토 가능한 단계가 아님)' }}.</p>
+          <p v-if="!editable" class="text-[14px] text-muted">읽기 전용입니다{{ detail.status === 'SCORED' ? '' : ' (검토 가능한 단계가 아님)' }}.</p>
 
-          <article v-for="e in detail.evaluations || []" :key="e.competency" class="rounded-card border border-line bg-surface p-5">
+          <article v-for="e in detail.evaluations || []" :key="e.competency" class="rounded-card border border-line bg-surface p-6 shadow-card">
             <div class="mb-3 flex items-baseline justify-between gap-3">
               <h3 class="text-[16px] font-semibold text-ink">{{ e.competency }}</h3>
-              <span class="flex shrink-0 items-center gap-3 text-[13px] text-muted"><span class="hidden w-24 gap-[2px] sm:flex" aria-hidden="true"><span v-for="n in 5" :key="n" class="h-1.5 flex-1 rounded-[2px]" :class="n <= Math.round(Number(e.aiScore) || 0) ? 'bg-accent' : 'bg-track'"></span></span><span>AI 점수 <b class="text-[16px] font-semibold tabular-nums text-ink">{{ e.aiScore }}</b> / 5</span></span>
+              <span class="flex shrink-0 items-center gap-3 text-[14px] text-muted"><span class="hidden w-24 gap-[2px] sm:flex" aria-hidden="true"><span v-for="n in 5" :key="n" class="h-1.5 flex-1 rounded-[2px]" :class="n <= Math.round(Number(e.aiScore) || 0) ? 'bg-accent' : 'bg-track'"></span></span><span>AI 점수 <b class="text-[16px] font-semibold tabular-nums text-ink">{{ e.aiScore }}</b> / 5</span></span>
             </div>
             <ul v-if="e.aiEvidence?.length" class="mb-3 space-y-1">
               <li v-for="(ev, i) in e.aiEvidence" :key="i" class="whitespace-pre-wrap rounded-control bg-ground px-3 py-2 text-[14px] leading-6 text-ink">“{{ ev }}”</li>
@@ -77,9 +77,9 @@
 
             <div class="mt-3 border-t border-rule pt-3">
               <template v-if="editable && forms[e.competency]">
-                <label :for="`score-${e.competency}`" class="mb-1 block text-[13px] font-medium text-ink">최종 점수 (1~5 정수)</label>
+                <label :for="`score-${e.competency}`" class="mb-1 block text-[14px] font-medium text-ink">최종 점수 (1~5 정수)</label>
                 <div class="w-28"><input :id="`score-${e.competency}`" type="number" min="1" max="5" step="1" :placeholder="`AI ${e.aiScore}점`" v-model.number="forms[e.competency].finalScore" class="field-input tabular-nums" /></div>
-                <label :for="`comment-${e.competency}`" class="mb-1 mt-3 block text-[13px] font-medium text-ink">FT 코멘트</label>
+                <label :for="`comment-${e.competency}`" class="mb-1 mt-3 block text-[14px] font-medium text-ink">FT 코멘트</label>
                 <textarea :id="`comment-${e.competency}`" v-model="forms[e.competency].ftComment" rows="3" class="w-full resize-y rounded-control border border-control bg-surface p-3 text-[14px] leading-6 text-ink focus-visible:border-accent"></textarea>
               </template>
               <template v-else>
@@ -89,10 +89,10 @@
             </div>
           </article>
 
-          <div v-if="editable" class="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-surface p-5">
-            <p class="text-[13px] text-muted">역량 {{ (detail.evaluations || []).length }}개의 최종 점수를 모두 입력한 뒤 확정합니다.</p>
-            <p v-if="confirmError" class="mb-3 text-[13px] text-negative" role="alert">{{ confirmError }}</p>
-            <button @click="confirm" :disabled="confirming" class="h-11 w-full rounded-control bg-primary px-6 text-[14px] font-medium text-white hover:bg-primaryHover disabled:opacity-50 sm:w-auto md:h-10">확정</button>
+          <div v-if="editable" class="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-surface p-6 shadow-card">
+            <p class="text-[14px] text-muted">역량 {{ (detail.evaluations || []).length }}개의 최종 점수를 모두 입력한 뒤 확정합니다.</p>
+            <p v-if="confirmError" class="mb-3 text-[14px] text-negative" role="alert">{{ confirmError }}</p>
+            <button @click="confirm" :disabled="confirming" class="h-11 w-full rounded-control bg-primary px-6 text-[14px] font-medium text-onPrimary hover:bg-primaryHover disabled:opacity-50 sm:w-auto md:h-10">확정</button>
           </div>
         </template>
       </section>

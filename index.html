@@ -4,6 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>AC/DC</title>
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // 첫 페인트 전에 테마를 정해 깜빡임(FOUC)을 막는다. 저장값(light|dark|system)이 없으면 OS 설정을 따른다.
+      // 같은 키·규칙을 src/composables/useTheme.js도 쓴다.
+      (function () {
+        var mode = 'system';
+        try { mode = localStorage.getItem('acdc-theme') || 'system'; } catch (e) {}
+        var dark = mode === 'dark' || (mode !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      })();
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
       // CDN 스크립트가 먼저 로드된 뒤에 설정해야 적용된다.
@@ -38,6 +49,16 @@
               topbar: 'var(--topbar)',
               positive: 'var(--positive)',
               negative: 'var(--negative)',
+              onPrimary: 'var(--on-primary)',
+              accentInk: 'var(--accent-ink)',
+              onNegative: 'var(--on-negative)',
+              warning: 'var(--warning)',
+              warningBg: 'var(--warning-bg)',
+              navy: 'var(--navy)',
+              onNavy: 'var(--on-navy)',
+              onNavyMuted: 'var(--on-navy-muted)',
+              navyBtnBg: 'var(--navy-btn-bg)',
+              navyBtnFg: 'var(--navy-btn-fg)',
               /* 통화·숙지 화면의 어두운 무대 색 */
               stage: 'rgb(var(--stage-rgb) / <alpha-value>)',
               stagePanel: 'var(--stage-panel)',
@@ -46,12 +67,20 @@
               stageAlert: 'var(--stage-alert)',
               stageOk: 'var(--stage-ok)',
               stageWarnBg: 'var(--stage-warn-bg)',
-              stageWarnFg: 'var(--stage-warn-fg)'
+              stageWarnFg: 'var(--stage-warn-fg)',
+              stagePaper: 'var(--stage-paper)',
+              stagePaperInk: 'var(--stage-paper-ink)',
+              stagePaperMuted: 'var(--stage-paper-muted)',
+              stageControl: 'var(--stage-control)'
             },
             borderRadius: {
-              card: '8px',
-              control: '6px',
+              card: '10px',
+              control: '8px',
               chip: '4px'
+            },
+            boxShadow: {
+              card: 'var(--shadow-card)',
+              modal: 'var(--shadow-modal)'
             }
           }
         }

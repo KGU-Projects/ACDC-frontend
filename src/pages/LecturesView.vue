@@ -11,12 +11,12 @@
     </template>
     <LoadError v-else-if="loadFailed" @retry="load" />
     <EmptyState v-else-if="!lectures.length" message="등록된 강의 영상이 없습니다." />
-    <ul v-else class="divide-y divide-rule rounded-card border border-line bg-surface">
+    <ul v-else class="divide-y divide-rule rounded-card border border-line bg-surface shadow-card">
       <li v-for="l in lectures" :key="l.id">
         <RouterLink :to="`/lectures/${l.id}`" class="flex min-h-[64px] items-center gap-4 px-4 py-3 hover:bg-hover md:px-5">
           <span class="min-w-0 flex-1">
             <span class="block truncate text-[14px] font-medium text-ink">{{ l.title }}</span>
-            <span v-if="l.description" class="mt-0.5 block truncate text-[13px] text-muted">{{ l.description }}</span>
+            <span v-if="l.description" class="mt-0.5 block truncate text-[14px] text-muted">{{ l.description }}</span>
             <span class="mt-0.5 block text-[12px] text-muted tabular-nums">{{ formatBytes(l.sizeBytes) }} · {{ formatDate(l.createdAt) || '–' }}<template v-if="l.uploadedByName"> · {{ l.uploadedByName }}</template></span>
           </span>
           <AppIcon name="chevron-right" :size="16" class="shrink-0 text-faint" />

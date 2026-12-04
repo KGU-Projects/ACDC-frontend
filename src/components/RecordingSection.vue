@@ -1,5 +1,5 @@
 <template>
-  <section class="rounded-card border border-line bg-surface p-5 md:p-6" aria-label="면담 영상">
+  <section class="rounded-card border border-line bg-surface p-6 shadow-card" aria-label="면담 영상">
     <h2 class="mb-3 text-[16px] font-semibold text-ink">면담 영상</h2>
     <p v-if="deleted" class="text-[14px] leading-6 text-muted" role="status">면담 영상을 삭제했습니다. 분석 결과와 점수는 그대로 유지됩니다.</p>
     <MediaPlayer v-else :key="sessionId" :fetch-url="(download) => getRecordingUrl(sessionId, download)" fallback-name="interview">
@@ -10,10 +10,10 @@
 
     <Modal :open="confirming" title="면담 영상 삭제" @close="closeConfirm">
       <p class="text-[14px] leading-6 text-ink">삭제하면 되돌릴 수 없습니다. 분석 결과와 점수는 유지됩니다.</p>
-      <p v-if="error" class="mt-3 text-[13px] text-negative" role="alert">{{ error }}</p>
+      <p v-if="error" class="mt-3 text-[14px] text-negative" role="alert">{{ error }}</p>
       <template #footer>
         <button type="button" :disabled="deleting" class="h-11 rounded-control btn-2 px-4 text-[14px] font-medium text-ink disabled:opacity-50 md:h-10" @click="closeConfirm">취소</button>
-        <button type="button" :disabled="deleting" class="h-11 rounded-control bg-negative px-5 text-[14px] font-medium text-white disabled:opacity-50 md:h-10" @click="remove">{{ deleting ? '삭제 중...' : '삭제' }}</button>
+        <button type="button" :disabled="deleting" class="h-11 rounded-control bg-negative px-5 text-[14px] font-medium text-onNegative disabled:opacity-50 md:h-10" @click="remove">{{ deleting ? '삭제 중...' : '삭제' }}</button>
       </template>
     </Modal>
   </section>

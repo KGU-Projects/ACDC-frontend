@@ -1,11 +1,12 @@
 <template>
   <div class="min-h-screen bg-ground">
     <!-- 데스크톱 상단 바 -->
-    <header class="sticky top-0 z-30 hidden h-16 items-center justify-between border-b border-line bg-topbar px-6 md:flex">
+    <header class="sticky top-0 z-30 hidden h-16 items-center justify-between border-b-2 border-primary bg-topbar px-6 md:flex">
       <RouterLink to="/home" class="flex items-center" aria-label="AC/DC 평가 홈으로"><BrandMark /></RouterLink>
       <div class="flex items-center gap-3">
+        <ThemeToggle />
         <div class="flex items-center gap-2.5">
-          <span class="flex h-8 w-8 items-center justify-center rounded-full bg-active text-[13px] font-medium text-ink" aria-hidden="true">{{ initial }}</span>
+          <span class="flex h-8 w-8 items-center justify-center rounded-full bg-active text-[14px] font-medium text-ink" aria-hidden="true">{{ initial }}</span>
           <div class="leading-tight">
             <div class="text-[14px] font-medium text-ink">{{ user?.name || '사용자' }}</div>
             <div class="text-[12px] text-muted">{{ roleLabel }}</div>
@@ -24,7 +25,7 @@
     </header>
 
     <!-- 모바일 상단 바 -->
-    <header class="sticky top-0 z-30 flex h-12 items-center justify-between border-b border-line bg-topbar px-4 md:hidden">
+    <header class="sticky top-0 z-30 flex h-12 items-center justify-between border-b-2 border-primary bg-topbar px-4 md:hidden">
       <RouterLink to="/home" class="flex h-11 items-center" aria-label="AC/DC 평가 홈으로"><BrandMark size="sm" /></RouterLink>
       <button
         type="button"
@@ -77,6 +78,7 @@ import UploadTray from '../components/UploadTray.vue';
 import { useRoute, useRouter } from 'vue-router';
 import AppIcon from '../components/ui/AppIcon.vue';
 import BrandMark from '../components/ui/BrandMark.vue';
+import ThemeToggle from '../components/ui/ThemeToggle.vue';
 import SideNavContent from './SideNavContent.vue';
 import { getStoredUser, logout } from '../api/auth';
 import { resetSessions, useSessions } from '../composables/useSessions';

@@ -2,7 +2,7 @@
   <Teleport to="body">
     <div
       v-if="open"
-      class="fixed inset-0 z-50 flex items-end justify-center bg-[rgba(27,28,32,0.4)] p-0 sm:items-center sm:p-4"
+      class="fixed inset-0 z-50 flex items-end justify-center bg-[var(--scrim)] p-0 sm:items-center sm:p-4"
       @mousedown.self="emit('close')"
     >
       <div
@@ -103,7 +103,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .modal-panel {
-  box-shadow: 0 8px 24px rgba(27, 28, 32, 0.12);
+  box-shadow: var(--shadow-modal);
   outline: none;
 }
 </style>

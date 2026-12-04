@@ -6,20 +6,20 @@
       :subtitle="lecture ? subtitle : ''"
     />
 
-    <div v-if="errorMessage" class="rounded-card border border-line bg-surface px-5 py-8" role="alert">
+    <div v-if="errorMessage" class="rounded-card border border-line bg-surface px-5 py-8 shadow-card" role="alert">
       <p class="text-[14px] text-negative">{{ errorMessage }}</p>
       <RouterLink to="/lectures" class="mt-3 inline-flex min-h-11 items-center text-[14px] font-medium text-ink underline underline-offset-2 md:min-h-0">강의 목록으로 돌아가기</RouterLink>
     </div>
-    <div v-else-if="!lecture" class="rounded-card border border-line bg-surface p-5" aria-busy="true" aria-label="불러오는 중">
+    <div v-else-if="!lecture" class="rounded-card border border-line bg-surface p-6 shadow-card" aria-busy="true" aria-label="불러오는 중">
       <div class="aspect-video w-full rounded-card bg-rule"></div>
     </div>
 
-    <div v-else class="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)]">
+    <div v-else class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)]">
       <div class="min-w-0 space-y-3">
-        <section class="rounded-card border border-line bg-surface p-5" aria-label="영상">
+        <section class="rounded-card border border-line bg-surface p-6 shadow-card" aria-label="영상">
           <MediaPlayer :key="lecture.id" :fetch-url="(download) => getLectureUrl(lecture.id, download)" :fallback-name="lecture.title" />
         </section>
-        <section v-if="lecture.description" class="rounded-card border border-line bg-surface p-5" aria-labelledby="lecture-desc">
+        <section v-if="lecture.description" class="rounded-card border border-line bg-surface p-6 shadow-card" aria-labelledby="lecture-desc">
           <h2 id="lecture-desc" class="mb-2 text-[16px] font-semibold text-ink">강의 소개</h2>
           <p class="whitespace-pre-wrap text-[14px] leading-6 text-ink">{{ lecture.description }}</p>
         </section>
