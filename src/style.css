@@ -34,6 +34,8 @@
   --navy-fill: #8fb4ec;     /* 진한 면 위 진행 채움(6.6:1) */
   --navy-btn-bg: #ffffff;
   --navy-btn-fg: #0e2a5a;
+  --logo-dark: #0e2a5a;     /* 로고 심볼의 진한 색 */
+  --logo-light: #1d5fbf;    /* 로고 심볼의 밝은 색, 워드마크 슬래시 */
   --positive: #1b7a4b;      /* 긍정 (카드 5.1:1) */
   --negative: #c4242a;      /* 오류 (카드 5.5:1) */
   --on-negative: #ffffff;
@@ -99,6 +101,8 @@
   --navy-fill: #8fb4ec;
   --navy-btn-bg: #f2f6fc;
   --navy-btn-fg: #0e2a5a;
+  --logo-dark: #e6eefb;
+  --logo-light: #5b9cf2;
   --positive: #4cc38a;
   --negative: #ff8a84;
   --on-negative: #2b0a0c;   /* 오류색 위 글자 8.0:1 */
