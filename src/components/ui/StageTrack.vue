@@ -2,12 +2,12 @@
   <!-- 세션이 응시에서 결과 공개까지 어디쯤 와 있는지. 점수는 다루지 않고 단계만 보여 준다. -->
   <div class="w-full">
     <span class="sr-only">{{ srText }}</span>
-    <div class="flex gap-[3px]" aria-hidden="true">
+    <div class="flex gap-[3px]" :class="animate && current >= 0 ? 'track-fill' : ''" aria-hidden="true">
       <span
         v-for="(step, i) in steps"
         :key="step"
         class="flex-1 rounded-full"
-        :class="[size === 'full' ? 'h-1.5' : 'h-1', segClass(i), animate && i <= current ? 'track-fill' : '']"
+        :class="[size === 'full' ? 'h-1.5' : 'h-1', segClass(i)]"
       ></span>
     </div>
     <div v-if="size === 'full'" class="mt-2 flex gap-[3px] text-[12px] leading-4" aria-hidden="true">
