@@ -223,9 +223,10 @@ a, button, input, textarea, select, summary {
   transition: color 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out, box-shadow 150ms ease-out, opacity 150ms ease-out;
 }
 
-/* 진행 트랙: 첫 표시에만 600ms 동안 왼쪽에서 채운다(StageTrack이 .track-fill을 붙인다). */
-@keyframes track-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.track-fill { transform-origin: left center; animation: track-fill 600ms ease-out both; }
+/* 진행 트랙: 첫 표시에만 600ms 동안 왼쪽에서 오른쪽으로 하나의 막대처럼 드러난다.
+   칸마다 따로 채우지 않고 트랙 전체(StageTrack이 .track-fill을 붙이는 래퍼)를 clip-path로 한 번에 연다. */
+@keyframes track-fill { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.track-fill { animation: track-fill 600ms ease-out both; }
 
 /* 진한 면(히어로 카드): 안쪽 요소가 같은 토큰 이름(text-ink, text-muted, bg-accent, bg-track)을 쓰도록 값만 바꾼다. */
 .on-navy {
