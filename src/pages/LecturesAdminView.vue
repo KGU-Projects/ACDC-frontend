@@ -41,6 +41,10 @@
         <h2 id="lecture-list-title" class="text-[16px] font-semibold text-ink">등록된 강의</h2>
         <span class="text-[12px] text-muted tabular-nums">{{ lectures.length }}개</span>
       </div>
+      <div v-if="untranscribed.length" class="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-control bg-accentTint px-4 py-3">
+        <p class="text-[14px] text-ink">챗봇이 아직 읽지 못한 강의가 {{ untranscribed.length }}개 있습니다.</p>
+        <button type="button" class="h-11 rounded-control bg-primary px-4 text-[14px] font-medium text-onPrimary hover:bg-primaryHover md:h-9" @click="transcriptTargets = untranscribed">자막 모두 만들기</button>
+      </div>
       <p v-if="listError" class="mb-3 text-[14px] text-negative" role="alert">{{ listError }}</p>
       <p v-else-if="!lectures.length && !loading" class="rounded-card border border-dashed border-dash px-4 py-3 text-[14px] text-muted">등록된 강의가 없습니다.</p>
       <p v-if="message" class="mb-3 text-[14px]" :class="messageError ? 'text-negative' : 'text-positive'" :role="messageError ? 'alert' : 'status'">{{ message }}</p>
@@ -50,10 +54,12 @@
             <p class="flex items-center gap-2 text-[14px] font-medium text-ink">
               <component :is="l.status === 'READY' ? RouterLink : 'span'" v-bind="l.status === 'READY' ? { to: `/lectures/${l.id}` } : {}" class="min-w-0 truncate" :class="l.status === 'READY' ? 'hover:underline' : ''">{{ l.title }}</component>
               <StatusPill :tone="l.status === 'READY' ? 'positive' : 'warning'" :label="l.status === 'READY' ? '공개' : '업로드 중/미완료'" />
+              <StatusPill v-if="l.status === 'READY'" :tone="TRANSCRIPT[l.transcriptStatus]?.tone || 'neutral'" :label="TRANSCRIPT[l.transcriptStatus]?.label || '자막 없음'" />
             </p>
             <p class="mt-0.5 text-[12px] text-muted tabular-nums">{{ formatBytes(l.sizeBytes) }} · {{ formatDate(l.updatedAt || l.createdAt) || '–' }}<template v-if="l.uploadedByName"> · {{ l.uploadedByName }}</template></p>
           </div>
           <div class="flex gap-2">
+            <button v-if="l.status === 'READY' && !['PENDING', 'PROCESSING'].includes(l.transcriptStatus)" class="h-11 rounded-control btn-2 px-3 text-[14px] font-medium text-ink md:h-8" @click="l.transcriptStatus === 'READY' ? (transcriptTargets = [l]) : transcribe([l])">{{ l.transcriptStatus === 'READY' ? '자막 다시 만들기' : '자막 만들기' }}</button>
             <button class="h-11 rounded-control btn-2 px-3 text-[14px] font-medium text-ink md:h-8" @click="openEdit(l)">수정</button>
             <button class="h-11 rounded-control btn-2 px-3 text-[14px] font-medium text-negative md:h-8" @click="confirmTarget = l">삭제</button>
           </div>
@@ -80,6 +86,14 @@
       </template>
     </Modal>
 
+    <Modal :open="transcriptTargets.length > 0" title="자막 만들기" @close="transcriptTargets = []">
+      <p class="text-[14px] leading-6 text-ink">강의 {{ transcriptTargets.length }}개의 음성을 AI로 받아씁니다. 영상 길이에 비례해 AI 사용 비용이 들고, 한 번에 하나씩 처리해 시간이 걸립니다.</p>
+      <template #footer>
+        <button class="h-11 rounded-control btn-2 px-4 text-[14px] font-medium text-ink md:h-10" @click="transcriptTargets = []">취소</button>
+        <button class="h-11 rounded-control bg-primary px-5 text-[14px] font-medium text-onPrimary hover:bg-primaryHover md:h-10" @click="transcribe(transcriptTargets)">자막 만들기</button>
+      </template>
+    </Modal>
+
     <!-- 삭제 확인 -->
     <Modal :open="Boolean(confirmTarget)" title="강의 삭제" @close="confirmTarget = null">
       <p class="text-[14px] leading-6 text-ink">“{{ confirmTarget?.title }}” 강의를 삭제할까요? 삭제하면 영상도 함께 지워지며 되돌릴 수 없습니다.</p>
@@ -92,9 +106,9 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
-import { deleteLecture, listAdminLectures, updateLecture } from '../api/acdc';
+import { deleteLecture, listAdminLectures, requestTranscript, updateLecture } from '../api/acdc';
 import { useUploads } from '../composables/useUploads';
 import { contentTypeOf, formatBytes, validateLectureFile } from '../composables/media';
 import { formatDate } from '../composables/stage';
@@ -205,6 +219,33 @@ const remove = async () => {
     confirmTarget.value = null;
   }
 };
+
+// 강의 챗봇용 자막
+const TRANSCRIPT = {
+  PENDING: { label: '자막 대기', tone: 'warning' },
+  PROCESSING: { label: '자막 만드는 중', tone: 'warning' },
+  READY: { label: '자막 준비됨', tone: 'accent' },
+  FAILED: { label: '자막 실패', tone: 'negative' }
+};
+const transcriptTargets = ref([]);
+const untranscribed = computed(() => lectures.value.filter((l) => l.status === 'READY' && ['NONE', 'FAILED'].includes(l.transcriptStatus)));
+
+const transcribe = async (targets) => {
+  transcriptTargets.value = [];
+  try {
+    for (const l of [...targets]) await requestTranscript(l.id);
+    showMessage('자막 만들기를 시작했습니다. 다른 화면으로 이동해도 계속됩니다.');
+  } catch (error) {
+    showMessage(error.message || '자막을 요청하지 못했습니다.', true);
+  }
+  await load();
+};
+
+// 자막을 만드는 동안에는 상태를 다시 읽는다
+const poll = setInterval(() => {
+  if (lectures.value.some((l) => ['PENDING', 'PROCESSING'].includes(l.transcriptStatus))) load();
+}, 5000);
+onBeforeUnmount(() => clearInterval(poll));
 
 onMounted(load);
 </script>
