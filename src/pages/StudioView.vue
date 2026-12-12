@@ -14,8 +14,7 @@
       >{{ t.label }}</button>
     </div>
 
-    <p v-if="studio.error" role="alert" class="mb-3 rounded-control bg-warningBg px-3 py-2 text-[14px] text-warning">{{ studio.error }}</p>
-    <p v-if="studio.notice" role="status" class="mb-3 text-[14px] text-muted">{{ studio.notice }}</p>
+    <StudioToast />
 
     <ListPlaceholder v-if="studio.loading" variant="cards" :count="2" />
     <LoadError v-else-if="studio.loadError" @retry="loadStudio" />
@@ -29,6 +28,7 @@ import { useRoute, useRouter } from 'vue-router';
 import PageHeader from '../components/ui/PageHeader.vue';
 import ListPlaceholder from '../components/ListPlaceholder.vue';
 import LoadError from '../components/LoadError.vue';
+import StudioToast from '../components/studio/StudioToast.vue';
 import ProfilePanel from '../components/studio/ProfilePanel.vue';
 import TopicPanel from '../components/studio/TopicPanel.vue';
 import TaskPanel from '../components/studio/TaskPanel.vue';
