@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { radarPoints, readAnalysis, summarize } from '../src/composables/report.js'
+import { radarPoints, readAnalysis, reasonOf, summarize } from '../src/composables/report.js'
 
 const e = (competency, aiScore, finalScore = null) => ({ competency, aiScore, finalScore })
 
@@ -27,7 +27,14 @@ test('레이더 첫 꼭짓점은 12시, 반지름은 점수에 비례한다', ()
 test('analysis가 없거나 비었으면 null, 모르는 값은 정리한다', () => {
   assert.equal(readAnalysis(null), null)
   assert.equal(readAnalysis({ strengths: [] }), null)
-  const a = readAnalysis({ strengths: ['좋음', 3], elements: [{ name: '요소', coverage: '??' }, {}] })
-  assert.deepEqual(a.strengths, ['좋음'])
+  const a = readAnalysis({ strengths: [{ point: ' 좋음 ', why: '이유', quote: 3 }, { why: '항목 없음' }, '문자열'], elements: [{ name: '요소', coverage: '??' }, {}] })
+  assert.deepEqual(a.strengths, [{ point: '좋음', quote: '', why: '이유', how: '', example: '' }])
   assert.deepEqual(a.elements, [{ name: '요소', coverage: 'NONE', comment: '' }])
+})
+
+test('요약에 붙일 이유는 해당 역량의 첫 항목이고 없으면 빈 문자열', () => {
+  const evaluations = [{ competency: '가', analysis: { improvements: [{ point: '근거 부족' }, { point: '둘째' }] } }, { competency: '나' }]
+  assert.equal(reasonOf(evaluations, '가', 'improvements'), '근거 부족')
+  assert.equal(reasonOf(evaluations, '가', 'strengths'), '')
+  assert.equal(reasonOf(evaluations, '나', 'improvements'), '')
 })
