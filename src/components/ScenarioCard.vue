@@ -5,13 +5,17 @@
       <span class="text-muted tabular-nums">{{ timeText }}</span>
     </div>
     <h3 class="mt-2 text-[16px] font-semibold leading-6 text-ink">{{ scenario.title }}</h3>
+    <div v-if="scenario.userMade" class="mt-2 flex flex-wrap gap-1.5">
+      <StatusPill tone="accent" :label="scenario.mine ? '내가 만든 과제' : '사용자 과제'" />
+      <StatusPill v-if="!scenario.published" label="나만 보기" />
+    </div>
     <dl class="mb-5 mt-3 text-[14px] leading-5">
       <dt class="text-muted">평가 역량</dt>
       <dd class="mt-0.5" :class="competencies ? 'text-ink' : 'text-faint'">{{ competencies || '–' }}</dd>
     </dl>
     <div class="mt-auto flex items-center justify-between gap-3 border-t border-rule pt-4">
       <p class="min-w-0 text-[14px] leading-5 text-muted tabular-nums">
-        <span class="sr-only">내 응시 기록: </span>연습 {{ history.practice }}회 · {{ history.real ? '실전 응시함' : '실전 미응시' }}
+        <span class="sr-only">내 응시 기록: </span>연습 {{ history.practice }}회 · {{ scenario.userMade ? '연습 전용' : history.real ? '실전 응시함' : '실전 미응시' }}
       </p>
       <button
         type="button"
@@ -24,6 +28,7 @@
 </template>
 
 <script setup>
+import StatusPill from './ui/StatusPill.vue';
 import { computed } from 'vue';
 import { typeLabel } from '../composables/stage';
 

@@ -62,7 +62,7 @@
             <div v-else class="divide-y divide-rule">
               <div v-for="m in scenario.materials" :key="m.id" class="py-4 first:pt-0 last:pb-0">
                 <h3 class="mb-1 text-[14px] font-semibold text-ink">{{ m.title }}</h3>
-                <p class="whitespace-pre-wrap">{{ m.body }}</p>
+                <MaterialBody :body="m.body" :blocks="m.blocks" />
               </div>
             </div>
           </div>
@@ -85,6 +85,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { getSession, pauseSession, resumeSession, saveAnswer, submitSession } from '../api/acdc';
 import { useCountdown } from '../composables/useCountdown';
 import BrandMark from '../components/ui/BrandMark.vue';
+import MaterialBody from '../components/MaterialBody.vue';
 
 const route = useRoute();
 const router = useRouter();

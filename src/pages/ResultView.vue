@@ -33,6 +33,21 @@
       </div>
 
       <template v-else>
+        <section v-if="summary || radarItems.length >= 3" class="mb-3 rounded-card border border-line bg-surface p-5 shadow-card md:px-6" aria-labelledby="result-summary">
+          <h2 id="result-summary" class="text-[16px] font-semibold text-ink">한눈에 보기</h2>
+          <div v-if="summary" class="mt-3 grid gap-3 sm:grid-cols-2">
+            <div class="rounded-control bg-ground px-4 py-3">
+              <p class="text-[14px] font-medium text-positive"><span aria-hidden="true">＋</span> 강점 역량</p>
+              <p class="mt-1 text-[16px] font-semibold text-ink">{{ summary.strong.join(', ') }}</p>
+            </div>
+            <div class="rounded-control bg-ground px-4 py-3">
+              <p class="text-[14px] font-medium text-warning"><span aria-hidden="true">△</span> 보완할 역량</p>
+              <p class="mt-1 text-[16px] font-semibold text-ink">{{ summary.weak.join(', ') }}</p>
+            </div>
+          </div>
+          <CompetencyRadar v-if="radarItems.length >= 3" class="mt-3" :items="radarItems" />
+        </section>
+
         <!-- 이 화면의 질문 "역량별로 몇 점인가"에 답하는 가장 큰 블록: 역량별 5점 척도 -->
         <section class="rounded-card border border-line bg-surface shadow-card" aria-labelledby="result-scores">
           <div class="flex items-baseline justify-between gap-3 px-5 pb-2 pt-5 md:px-6">
@@ -64,9 +79,11 @@
           <article v-for="e in session.evaluations" :id="`comp-${slug(e.competency)}`" :key="e.competency" class="scroll-mt-24 rounded-card border border-line bg-surface p-6 shadow-card">
             <h3 class="text-[16px] font-semibold leading-6 text-ink">{{ e.competency }}</h3>
 
+            <AnalysisBlock v-if="readAnalysis(e.analysis)" class="mt-3" :analysis="readAnalysis(e.analysis)" />
+
             <div class="mt-3 grid gap-5" :class="e.aiEvidence?.length ? 'lg:grid-cols-2' : ''">
               <div>
-                <h4 class="mb-1.5 text-[14px] font-medium text-muted">피드백</h4>
+                <h4 class="mb-1.5 text-[14px] font-medium text-muted">{{ readAnalysis(e.analysis) ? '총평' : '피드백' }}</h4>
                 <p class="whitespace-pre-wrap text-[14px] leading-6 text-ink">{{ e.aiFeedback }}</p>
               </div>
               <div v-if="e.aiEvidence?.length">
@@ -113,6 +130,9 @@ import { getSession } from '../api/acdc';
 import RecordingSection from '../components/RecordingSection.vue';
 import { STAGE_LABELS, formatDate, modeLabel, recordingNotice, typeLabel } from '../composables/stage';
 import NonverbalTable from '../components/NonverbalTable.vue';
+import AnalysisBlock from '../components/report/AnalysisBlock.vue';
+import CompetencyRadar from '../components/report/CompetencyRadar.vue';
+import { readAnalysis, shownScore, summarize } from '../composables/report';
 import PageHeader from '../components/ui/PageHeader.vue';
 import StageTrack from '../components/ui/StageTrack.vue';
 
@@ -132,6 +152,8 @@ const stageMessage = computed(() => STAGE_MESSAGES[session.value?.stage] || '채
 
 // 최종 점수가 있으면 그것, 없으면 AI 점수. 막대는 1~5칸으로 제한한다.
 const scoreOf = (e) => e.finalScore ?? e.aiScore;
+const summary = computed(() => summarize(session.value?.evaluations));
+const radarItems = computed(() => (session.value?.evaluations || []).map((e) => ({ name: e.competency, score: shownScore(e) })));
 // 역량 이름으로 같은 화면 안의 피드백 카드로 이동하는 앵커 id를 만든다(표시 전용).
 const slug = (name) => encodeURIComponent(String(name)).replace(/%/g, '');
 const segmentsOf = (e) => Math.max(0, Math.min(5, Math.round(Number(scoreOf(e)) || 0)));

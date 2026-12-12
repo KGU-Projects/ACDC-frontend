@@ -11,7 +11,9 @@
         </span>
       </label>
 
+      <p v-if="scenario?.userMade" class="text-[14px] text-muted">사용자가 만든 과제라 연습 모드로만 풀 수 있습니다.</p>
       <label
+        v-else
         class="flex items-start gap-3 rounded-control border px-3 py-3"
         :class="[mode === 'REAL' ? 'border-ink' : realTaken ? 'border-line bg-ground' : 'border-line hover:border-control', realTaken ? 'cursor-not-allowed' : 'cursor-pointer']"
       >

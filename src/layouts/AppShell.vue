@@ -94,6 +94,7 @@ const sheetOpen = ref(false);
 const serviceItems = [
   { label: '평가 홈', to: '/home', icon: 'home' },
   { label: '평가 과제', to: '/tasks', icon: 'file' },
+  { label: '과제 설계실', to: '/studio', icon: 'help' },
   { label: '나의 응시 내역', to: '/records', icon: 'clock', badge: true },
   { label: '역량 분석 결과', to: '/results', icon: 'chart' },
   { label: '강의 영상', to: '/lectures', icon: 'book' }
