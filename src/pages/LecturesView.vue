@@ -23,6 +23,9 @@
         </RouterLink>
       </li>
     </ul>
+    <!-- 목록 마지막 줄이 떠 있는 버튼에 가리지 않게 -->
+    <div class="h-16" aria-hidden="true"></div>
+    <LectureChatLauncher />
   </div>
 </template>
 
@@ -36,6 +39,7 @@ import AppIcon from '../components/ui/AppIcon.vue';
 import EmptyState from '../components/ui/EmptyState.vue';
 import PageHeader from '../components/ui/PageHeader.vue';
 import ListPlaceholder from '../components/ListPlaceholder.vue';
+import LectureChatLauncher from '../components/chat/LectureChatLauncher.vue';
 import LoadError from '../components/LoadError.vue';
 
 const isFt = getStoredUser()?.role === 'FT';

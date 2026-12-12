@@ -77,3 +77,8 @@ export const listEvaluationPrompts = (id) => apiGet(`/api/admin/scenarios/${id}/
 export const saveEvaluationPrompt = (id, payload) => apiPost(`/api/admin/scenarios/${id}/evaluation-prompts`, payload)
 export const setEvaluationPromptActive = (id, promptId, active) =>
   apiPut(`/api/admin/scenarios/${id}/evaluation-prompts/${promptId}/active`, { active })
+
+// 강의 챗봇
+export const getLectureChatStatus = () => apiGet('/api/lectures/chat/status')
+export const askLectureChat = (payload) => apiPost('/api/lectures/chat', payload)
+export const requestTranscript = (id) => apiPost(`/api/admin/lectures/${id}/transcript`)

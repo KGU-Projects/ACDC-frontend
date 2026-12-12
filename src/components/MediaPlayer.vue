@@ -11,6 +11,7 @@
         preload="metadata"
         class="aspect-video w-full bg-black"
         @error="onVideoError"
+        @loadedmetadata="applySeek"
       ></video>
       <div v-else class="flex aspect-video items-center justify-center px-6 text-center text-[14px] text-white/80">
         <span v-if="loading" role="status">영상을 불러오는 중...</span>
@@ -39,6 +40,7 @@ const props = defineProps({
   fallbackName: { type: String, default: 'video' }
 });
 
+const videoRef = ref(null);
 const src = ref('');
 const meta = ref(null);
 const loading = ref(false);
@@ -91,6 +93,23 @@ const onVideoError = async () => {
   src.value = '';
   await load();
 };
+
+// 바깥에서 특정 시점으로 이동한다. 아직 영상을 안 받았으면 받은 뒤에 옮긴다.
+let pendingSeek = null;
+const applySeek = () => {
+  const video = videoRef.value;
+  if (pendingSeek === null || !video || video.readyState < 1) return;
+  video.currentTime = pendingSeek;
+  pendingSeek = null;
+  // 불러오기를 기다린 뒤라 자동 재생이 막힐 수 있다. 멈춘 채로 두면 된다.
+  video.play().catch(() => {});
+};
+const seekTo = (seconds) => {
+  pendingSeek = seconds;
+  if (src.value) applySeek();
+  else if (!loading.value) load();
+};
+defineExpose({ seekTo });
 
 // download 속성은 다른 출처(R2) URL에는 무시된다. 그 경우 서버가 URL에 Content-Disposition: attachment를 실어 주어야 저장되며,
 // 실어 주지 않았을 때 앱 화면이 사라지지 않도록 새 탭으로 연다. Blob(같은 출처) URL은 download 속성으로 저장한다.
