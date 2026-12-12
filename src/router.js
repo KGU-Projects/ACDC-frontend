@@ -31,6 +31,7 @@ const routes = [
 
   { path: '/home', name: 'home', component: HomeView, meta: { requiresAuth: true, layout: 'shell' } },
   { path: '/tasks', name: 'tasks', component: TasksView, meta: { requiresAuth: true, layout: 'shell' } },
+  { path: '/studio', name: 'studio', component: () => import('./pages/StudioView.vue'), meta: { requiresAuth: true, layout: 'shell' } },
   { path: '/records', name: 'records', component: RecordsView, meta: { requiresAuth: true, layout: 'shell' } },
   { path: '/results', name: 'results', component: ResultsView, meta: { requiresAuth: true, layout: 'shell' } },
   { path: '/guide', name: 'guide', component: GuideView, meta: { requiresAuth: true, layout: 'shell' } },

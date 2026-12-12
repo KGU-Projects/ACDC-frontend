@@ -169,6 +169,8 @@
       </section>
       <div v-else class="hidden min-h-[200px] items-center justify-center self-stretch rounded-card border border-dashed border-dash px-5 py-10 text-center text-[14px] text-muted lg:flex">왼쪽 목록에서 과제를 고르면 내용과 채점기준을 관리할 수 있습니다.</div>
     </div>
+
+    <UserScenarioList />
   </div>
 </template>
 
@@ -188,6 +190,7 @@ import { typeLabel } from '../composables/stage';
 import EvaluationPromptCard from '../components/EvaluationPromptCard.vue';
 import PageHeader from '../components/ui/PageHeader.vue';
 import StatusPill from '../components/ui/StatusPill.vue';
+import UserScenarioList from '../components/studio/UserScenarioList.vue';
 import ScenarioSourceInput from '../components/ScenarioSourceInput.vue';
 
 const pretty = (value) => (value == null ? '' : typeof value === 'string' ? value : JSON.stringify(value, null, 2));

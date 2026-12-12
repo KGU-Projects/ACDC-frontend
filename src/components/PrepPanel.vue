@@ -13,7 +13,7 @@
         <div v-if="scenario.participantRole"><h3 class="mb-1 text-[14px] font-semibold">나의 역할</h3><p class="whitespace-pre-wrap">{{ scenario.participantRole }}</p></div>
         <div v-for="m in scenario.materials" :key="m.id" class="border-t border-rule pt-4">
           <h3 class="mb-1 text-[14px] font-semibold">{{ m.title }}</h3>
-          <p class="whitespace-pre-wrap">{{ m.body }}</p>
+          <MaterialBody :body="m.body" :blocks="m.blocks" />
         </div>
       </div>
     </section>
@@ -51,6 +51,7 @@
 
 <script setup>
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
+import MaterialBody from './MaterialBody.vue';
 
 const materialTab = ref('pdf');
 const materialTabs = [{ key: 'pdf', label: '원본 PDF' }, { key: 'summary', label: '요약' }];
