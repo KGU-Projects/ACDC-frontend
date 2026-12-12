@@ -74,6 +74,7 @@
               <li v-for="(ev, i) in e.aiEvidence" :key="i" class="whitespace-pre-wrap rounded-control bg-ground px-3 py-2 text-[14px] leading-6 text-ink">“{{ ev }}”</li>
             </ul>
             <p class="whitespace-pre-wrap text-[14px] leading-6 text-ink">{{ e.aiFeedback }}</p>
+            <AnalysisBlock v-if="readAnalysis(e.analysis)" class="mt-3" :analysis="readAnalysis(e.analysis)" />
 
             <div class="mt-3 border-t border-rule pt-3">
               <template v-if="editable && forms[e.competency]">
@@ -116,6 +117,8 @@ import { getStoredUser } from '../api/auth';
 import { STAGE_LABELS, formatDate, recordingNotice } from '../composables/stage';
 import RecordingSection from '../components/RecordingSection.vue';
 import NonverbalTable from '../components/NonverbalTable.vue';
+import AnalysisBlock from '../components/report/AnalysisBlock.vue';
+import { readAnalysis } from '../composables/report';
 import PageHeader from '../components/ui/PageHeader.vue';
 import StatusPill from '../components/ui/StatusPill.vue';
 
