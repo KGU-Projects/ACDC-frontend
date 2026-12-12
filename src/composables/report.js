@@ -28,15 +28,24 @@ export const COVERAGE = {
   NONE: { mark: '○', label: '드러나지 않음', tone: 'text-muted' }
 }
 
-const list = (value) => (Array.isArray(value) ? value.filter((v) => typeof v === 'string' && v) : [])
+const text = (value) => (typeof value === 'string' ? value.trim() : '')
+
+// 강점·보완점 항목: 무엇(point), 내 답안(quote), 왜(why), 보완 방법(how), 예시(example)
+const items = (value) =>
+  (Array.isArray(value) ? value : [])
+    .map((v) => ({ point: text(v?.point), quote: text(v?.quote), why: text(v?.why), how: text(v?.how), example: text(v?.example) }))
+    .filter((v) => v.point)
+
+// 맨 위 요약에 붙일 역량별 한 줄 이유. kind: 'strengths' | 'improvements'
+export const reasonOf = (evaluations, competency, kind) =>
+  readAnalysis((evaluations || []).find((e) => e.competency === competency)?.analysis)?.[kind][0]?.point ?? ''
 
 // 저장된 analysis를 화면이 믿을 수 있는 모양으로 만든다. 보여 줄 것이 없으면 null.
 export const readAnalysis = (analysis) => {
   if (!analysis || typeof analysis !== 'object') return null
   const result = {
-    strengths: list(analysis.strengths),
-    improvements: list(analysis.improvements),
-    suggestions: list(analysis.suggestions),
+    strengths: items(analysis.strengths),
+    improvements: items(analysis.improvements),
     elements: (Array.isArray(analysis.elements) ? analysis.elements : [])
       .filter((e) => e && e.name)
       .map((e) => ({ name: e.name, coverage: COVERAGE[e.coverage] ? e.coverage : 'NONE', comment: e.comment || '' }))

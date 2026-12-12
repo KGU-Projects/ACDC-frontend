@@ -38,11 +38,21 @@
           <div v-if="summary" class="mt-3 grid gap-3 sm:grid-cols-2">
             <div class="rounded-control bg-ground px-4 py-3">
               <p class="text-[14px] font-medium text-positive"><span aria-hidden="true">＋</span> 강점 역량</p>
-              <p class="mt-1 text-[16px] font-semibold text-ink">{{ summary.strong.join(', ') }}</p>
+              <ul class="mt-1 space-y-1.5">
+                <li v-for="name in summary.strong" :key="name">
+                  <a :href="`#comp-${slug(name)}`" class="text-[16px] font-semibold text-ink hover:underline">{{ name }}</a>
+                  <p v-if="reasonOf(session.evaluations, name, 'strengths')" class="text-[14px] leading-6 text-muted">{{ reasonOf(session.evaluations, name, 'strengths') }}</p>
+                </li>
+              </ul>
             </div>
             <div class="rounded-control bg-ground px-4 py-3">
               <p class="text-[14px] font-medium text-warning"><span aria-hidden="true">△</span> 보완할 역량</p>
-              <p class="mt-1 text-[16px] font-semibold text-ink">{{ summary.weak.join(', ') }}</p>
+              <ul class="mt-1 space-y-1.5">
+                <li v-for="name in summary.weak" :key="name">
+                  <a :href="`#comp-${slug(name)}`" class="text-[16px] font-semibold text-ink hover:underline">{{ name }}</a>
+                  <p v-if="reasonOf(session.evaluations, name, 'improvements')" class="text-[14px] leading-6 text-muted">{{ reasonOf(session.evaluations, name, 'improvements') }}</p>
+                </li>
+              </ul>
             </div>
           </div>
           <CompetencyRadar v-if="radarItems.length >= 3" class="mt-3" :items="radarItems" />
@@ -81,12 +91,12 @@
 
             <AnalysisBlock v-if="readAnalysis(e.analysis)" class="mt-3" :analysis="readAnalysis(e.analysis)" />
 
-            <div class="mt-3 grid gap-5" :class="e.aiEvidence?.length ? 'lg:grid-cols-2' : ''">
+            <div class="mt-4 grid gap-5" :class="showEvidence(e) ? 'lg:grid-cols-2' : ''">
               <div>
                 <h4 class="mb-1.5 text-[14px] font-medium text-muted">{{ readAnalysis(e.analysis) ? '총평' : '피드백' }}</h4>
                 <p class="whitespace-pre-wrap text-[14px] leading-6 text-ink">{{ e.aiFeedback }}</p>
               </div>
-              <div v-if="e.aiEvidence?.length">
+              <div v-if="showEvidence(e)">
                 <h4 class="mb-1.5 text-[14px] font-medium text-muted">근거가 된 발언·답안</h4>
                 <ul class="space-y-1.5">
                   <li v-for="(ev, i) in e.aiEvidence" :key="i" class="whitespace-pre-wrap rounded-control bg-ground px-3 py-2 text-[14px] leading-6 text-ink">“{{ ev }}”</li>
@@ -132,11 +142,16 @@ import { STAGE_LABELS, formatDate, modeLabel, recordingNotice, typeLabel } from 
 import NonverbalTable from '../components/NonverbalTable.vue';
 import AnalysisBlock from '../components/report/AnalysisBlock.vue';
 import CompetencyRadar from '../components/report/CompetencyRadar.vue';
-import { readAnalysis, shownScore, summarize } from '../composables/report';
+import { readAnalysis, reasonOf, shownScore, summarize } from '../composables/report';
 import PageHeader from '../components/ui/PageHeader.vue';
 import StageTrack from '../components/ui/StageTrack.vue';
 
 const route = useRoute();
+// 설명에 답안 인용이 이미 붙어 있으면 근거 목록을 또 보여 주지 않는다
+const showEvidence = (e) => {
+  const analysis = readAnalysis(e.analysis);
+  return Boolean(e.aiEvidence?.length) && ![...(analysis?.strengths ?? []), ...(analysis?.improvements ?? [])].some((i) => i.quote);
+};
 
 const session = ref(null);
 const errorMessage = ref('');

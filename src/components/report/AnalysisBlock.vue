@@ -1,13 +1,31 @@
 <template>
-  <div class="space-y-4">
-    <div v-if="groups.length" class="grid gap-3 lg:grid-cols-3">
-      <div v-for="g in groups" :key="g.key" class="rounded-control bg-ground px-3 py-3">
-        <h4 class="text-[14px] font-semibold" :class="g.tone"><span aria-hidden="true">{{ g.mark }}</span> {{ g.label }}</h4>
-        <ul class="mt-1.5 list-disc space-y-1 pl-4 text-[14px] leading-6 text-ink">
-          <li v-for="(item, i) in g.items" :key="i">{{ item }}</li>
-        </ul>
-      </div>
-    </div>
+  <div class="space-y-5">
+    <section v-for="g in groups" :key="g.key">
+      <h4 class="mb-2 text-[14px] font-semibold" :class="g.tone"><span aria-hidden="true">{{ g.mark }}</span> {{ g.label }}</h4>
+      <ul class="space-y-3">
+        <li v-for="(item, i) in g.items" :key="i" class="rounded-control bg-ground px-4 py-3">
+          <p class="text-[14px] font-semibold leading-6 text-ink">{{ item.point }}</p>
+          <dl class="mt-1.5 grid gap-x-3 gap-y-1.5 text-[14px] leading-6 sm:grid-cols-[72px_minmax(0,1fr)]">
+            <template v-if="item.quote">
+              <dt class="text-muted">내 답안</dt>
+              <dd class="whitespace-pre-wrap border-l-2 border-line pl-3 text-ink">“{{ item.quote }}”</dd>
+            </template>
+            <template v-if="item.why">
+              <dt class="text-muted">{{ g.why }}</dt>
+              <dd class="text-ink">{{ item.why }}</dd>
+            </template>
+            <template v-if="item.how">
+              <dt class="text-muted">이렇게</dt>
+              <dd class="text-ink">{{ item.how }}</dd>
+            </template>
+            <template v-if="item.example">
+              <dt class="text-muted">예시</dt>
+              <dd class="whitespace-pre-wrap rounded-control border border-dashed border-dash bg-surface px-3 py-1.5 text-ink">{{ item.example }}</dd>
+            </template>
+          </dl>
+        </li>
+      </ul>
+    </section>
 
     <div v-if="analysis.elements.length">
       <h4 class="mb-1.5 text-[14px] font-medium text-muted">하위요소</h4>
@@ -33,9 +51,8 @@ const props = defineProps({ analysis: { type: Object, required: true } });
 
 const groups = computed(() =>
   [
-    { key: 'strengths', label: '강점', mark: '＋', tone: 'text-positive' },
-    { key: 'improvements', label: '보완점', mark: '△', tone: 'text-warning' },
-    { key: 'suggestions', label: '개발 제안', mark: '→', tone: 'text-accentInk' }
+    { key: 'strengths', label: '강점', mark: '＋', tone: 'text-positive', why: '왜 강점' },
+    { key: 'improvements', label: '보완할 점', mark: '△', tone: 'text-warning', why: '왜 부족' }
   ]
     .map((g) => ({ ...g, items: props.analysis[g.key] }))
     .filter((g) => g.items.length)
