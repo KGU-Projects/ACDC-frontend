@@ -27,13 +27,14 @@
         <p v-if="stream" class="mb-3 text-center text-[12px]" :class="micOk ? 'text-positive' : 'text-[var(--pill-warning-fg)]'">{{ micOk ? '카메라 연결됨 · 마이크 연결됨' : '카메라 연결됨 · 마이크를 확인해 주세요' }}</p>
         <p class="text-center text-[14px] text-muted">과제 숙지 남은 시간</p>
         <p class="text-center text-[36px] font-semibold leading-10 tabular-nums text-ink" role="timer"><span class="sr-only">남은 시간 </span>{{ remainingLabel }}</p>
-        <p class="mt-2 text-center text-[12px] leading-5 text-muted">숙지 시간이 끝나면 자동으로 영상통화 면담이 시작됩니다.<br />면담은 카메라와 마이크를 켠 상태에서만 진행됩니다.<br />면담 영상을 녹화해 제출 후 서버로 보내 시선·표정 분석에 사용합니다.</p>
+        <p class="mt-2 text-center text-[12px] leading-5 text-muted">숙지 시간이 끝나면 자동으로 영상통화 면담이 시작됩니다.<br />카메라와 마이크를 켜면 면담 영상을 녹화해 제출 후 서버로 보내 시선·표정 분석에 사용합니다.<br />없이 진행하면 채팅으로 면담하며 표정·음성·시선은 분석되지 않습니다.</p>
         <p v-if="requesting" class="mt-3 text-center text-[14px] text-muted">카메라와 마이크를 확인하는 중...</p>
         <div v-if="mediaError" class="mt-3 text-center" role="alert">
           <p class="text-[14px] leading-5 text-negative">{{ mediaError }}</p>
           <button @click="emit('retry-media')" :disabled="requesting" class="mt-2 h-11 rounded-control btn-2 px-4 text-[14px] font-medium text-ink disabled:opacity-50 md:h-9">다시 요청</button>
         </div>
-        <div class="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-center">
+        <div class="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-center">
+          <button v-if="!stream" @click="emit('start-without-devices')" :disabled="!canStart" class="h-11 rounded-control btn-2 px-5 text-[14px] font-medium text-ink disabled:opacity-50 md:h-10">카메라·마이크 없이 진행</button>
           <button @click="emit('start')" :disabled="!canStart" class="h-11 rounded-control bg-primary px-5 text-[14px] font-medium text-onPrimary hover:bg-primaryHover disabled:opacity-50 md:h-10">역할 수행 시작</button>
           <button @click="emit('leave')" :disabled="!canStart" class="h-11 rounded-control btn-2 px-5 text-[14px] font-medium text-ink disabled:opacity-50 md:h-10">홈으로</button>
           <button v-if="showSkip" @click="emit('skip')" :disabled="!canStart" class="h-11 rounded-control btn-2 px-5 text-[14px] font-medium text-ink disabled:opacity-50 md:h-10">건너뛰기</button>
@@ -66,7 +67,7 @@ const props = defineProps({
   stream: { type: Object, default: null },
   sessionId: { type: [String, Number], required: true }
 });
-const emit = defineEmits(['start', 'skip', 'retry-media', 'leave']);
+const emit = defineEmits(['start', 'skip', 'start-without-devices', 'retry-media', 'leave']);
 
 // 미리보기는 표시 전용이다. 스트림을 화면에 붙일 뿐 수집·전송은 하지 않는다.
 const previewRef = ref(null);

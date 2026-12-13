@@ -37,6 +37,7 @@
           :show-skip="demoSkip"
           @start="startFromPrep"
           @skip="startFromPrep"
+          @start-without-devices="startWithoutDevices"
           @retry-media="checkDevices"
           @leave="leave"
         />
@@ -59,7 +60,9 @@
             <p v-else-if="!mediaStream" class="absolute inset-0 flex items-center justify-center px-6 text-[14px] text-white/75">미리보기를 불러오지 못했습니다</p>
           </div>
           <p v-if="mediaError" class="mb-4 text-[14px] leading-6 text-negative">{{ mediaError }}</p>
-          <div class="flex flex-col gap-2 sm:flex-row">
+          <p v-if="!mediaStream" class="mb-3 text-[12px] leading-5 text-muted">카메라·마이크 없이도 채팅으로 면담할 수 있습니다. 이 경우 표정·음성·시선은 분석되지 않습니다.</p>
+          <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+            <button v-if="!mediaStream" @click="startWithoutDevices" :disabled="requesting || starting" class="h-11 rounded-control btn-2 px-5 text-[14px] font-medium text-ink disabled:opacity-50 md:h-10">카메라·마이크 없이 진행</button>
             <button @click="retryFromPermission" :disabled="requesting" class="h-11 rounded-control bg-primary px-5 text-[14px] font-medium text-onPrimary hover:bg-primaryHover disabled:opacity-50 md:h-10">다시 요청</button>
             <button @click="leave" class="h-11 rounded-control btn-2 px-5 text-[14px] font-medium text-ink md:h-10">홈으로</button>
           </div>
@@ -101,7 +104,8 @@
             :messages="messages"
             :sending="sending"
             :listening="listening"
-            :speech-supported="speechSupported"
+            :speech-supported="speechSupported && !withoutDevices"
+            :text-only="withoutDevices"
             :submitting="submitting"
             :counterpart-name="counterpart.name"
             @send="send"
@@ -113,14 +117,16 @@
 
         <div class="absolute bottom-3 right-3 z-30 aspect-video w-64 overflow-hidden rounded-card border border-white/60 bg-stageRaised transition-opacity sm:w-[26rem]" :class="chatOpen ? 'max-sm:pointer-events-none max-sm:opacity-0' : ''" data-testid="self-view">
           <video ref="selfVideoRef" autoplay muted playsinline class="h-full w-full -scale-x-100 object-cover"></video>
+          <p v-if="withoutDevices" class="absolute inset-0 flex items-center justify-center text-[14px] text-white/75">카메라 없음</p>
           <span class="absolute left-1.5 top-1.5 rounded-chip bg-black/60 px-1.5 py-0.5 text-[12px] text-white">나</span>
-          <div class="absolute inset-x-1.5 bottom-1.5 h-1 overflow-hidden rounded-chip bg-black/50" title="마이크 레벨">
+          <div v-if="!withoutDevices" class="absolute inset-x-1.5 bottom-1.5 h-1 overflow-hidden rounded-chip bg-black/50" title="마이크 레벨">
             <div class="h-full bg-stageOk transition-[width] duration-150" :style="{ width: `${Math.round(audio.level.value * 100)}%` }"></div>
           </div>
         </div>
 
         <div class="pointer-events-none absolute right-3 top-14 z-30 flex flex-col items-end gap-1 text-[12px]" :class="chatOpen ? 'max-sm:hidden' : ''">
-          <span class="flex items-center gap-1.5 rounded-chip bg-black/60 px-2 py-0.5 text-white"><span class="h-1.5 w-1.5 rounded-full bg-stageOk"></span>카메라·마이크 켜짐</span>
+          <span v-if="withoutDevices" class="rounded-chip bg-black/60 px-2 py-0.5 text-white">카메라·마이크 없이 진행 중</span>
+          <span v-else class="flex items-center gap-1.5 rounded-chip bg-black/60 px-2 py-0.5 text-white"><span class="h-1.5 w-1.5 rounded-full bg-stageOk"></span>카메라·마이크 켜짐</span>
           <span v-if="recorder.recording.value" class="flex items-center gap-1.5 rounded-chip bg-black/60 px-2 py-0.5 text-white" data-testid="recording-indicator"><span class="h-1.5 w-1.5 animate-pulse rounded-full bg-stageAlert"></span>녹화 중</span>
           <span v-if="face.unavailable.value" class="rounded-chip bg-stageWarnBg px-2 py-0.5 text-stageWarnFg">표정 분석 사용 불가</span>
           <span v-else-if="face.loading.value" class="rounded-chip bg-black/60 px-2 py-0.5 text-white">표정 분석 준비 중...</span>
@@ -167,6 +173,8 @@ const { remaining, label, start: startCountdown, stop: stopCountdown } = useCoun
 
 // prep(과제 숙지) → call(면담). permission은 면담 차례인데 카메라·마이크 스트림이 없을 때 머무는 상태.
 // call로 가는 길은 enterCall 하나뿐이고, enterCall이 스트림을 확인한다.
+// 사용자가 "카메라·마이크 없이 진행"을 고르면 스트림 없이 들어가며, 녹화와 비언어 분석은 하지 않는다.
+const withoutDevices = ref(false);
 const phase = ref('loading'); // 최초 로드가 끝나기 전에는 loading
 const starting = ref(false);
 const permissionWarning = ref('');
@@ -221,7 +229,19 @@ const hasLiveStream = () => {
   return tracks.length > 0 && tracks.every((t) => t.readyState === 'live');
 };
 
+const speakLastReply = () => {
+  const last = messages.value[messages.value.length - 1];
+  if (last?.speaker === 'AI') speakFor(last.text);
+};
+
 const enterCall = async (callSeconds) => {
+  if (withoutDevices.value) {
+    permissionWarning.value = '';
+    phase.value = 'call';
+    startCountdown(callSeconds, submit);
+    speakLastReply();
+    return true;
+  }
   if (!hasLiveStream()) {
     stopCountdown();
     permissionWarning.value = PERMISSION_WARNING;
@@ -242,8 +262,7 @@ const enterCall = async (callSeconds) => {
   }
   headPose.start(selfVideoRef.value); // 표정 전송과 별개로 머리 자세 측정을 계속한다
   face.start(selfVideoRef.value);
-  const last = messages.value[messages.value.length - 1];
-  if (last?.speaker === 'AI') speakFor(last.text);
+  speakLastReply();
   return true;
 };
 
@@ -260,7 +279,7 @@ const startFromPrep = async () => {
   starting.value = true;
   errorMessage.value = '';
   try {
-    if (!hasLiveStream()) {
+    if (!withoutDevices.value && !hasLiveStream()) {
       errorMessage.value = PERMISSION_WARNING;
       await checkDevices();
       // 권한 대기 중에 숙지 시간이 끝났다면 만료 처리(startCall 후 permission)를 이어서 한다.
@@ -303,10 +322,12 @@ const retryFromPermission = async () => {
   starting.value = true;
   errorMessage.value = '';
   try {
-    await checkDevices();
-    if (!mediaStream.value) {
-      permissionWarning.value = PERMISSION_WARNING;
-      return;
+    if (!withoutDevices.value) {
+      await checkDevices();
+      if (!mediaStream.value) {
+        permissionWarning.value = PERMISSION_WARNING;
+        return;
+      }
     }
     const data = await getSession(sessionId);
     if (data.stage !== 'IN_PROGRESS') {
@@ -319,6 +340,13 @@ const retryFromPermission = async () => {
   } finally {
     starting.value = false;
   }
+};
+
+const startWithoutDevices = () => {
+  if (starting.value) return;
+  withoutDevices.value = true;
+  stopMedia();
+  return phase.value === 'prep' ? startFromPrep() : retryFromPermission();
 };
 
 const stopCapture = () => {
