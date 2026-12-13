@@ -99,7 +99,7 @@ const toError = (response, body) => {
  * options.auth === false 이면 토큰 없이 호출하고 재시도도 하지 않는다.
  */
 export const apiRequest = async (path, options = {}) => {
-  const { auth = true, ...fetchOptions } = options
+  const { auth = true, asBlob = false, ...fetchOptions } = options
   let response = await rawFetch(path, fetchOptions, auth)
 
   if (response.status === 401 && auth && localStorage.getItem(REFRESH_KEY)) {
@@ -112,6 +112,8 @@ export const apiRequest = async (path, options = {}) => {
       throw new Error('세션이 만료되었습니다. 다시 로그인해주세요.')
     }
   }
+
+  if (asBlob && response.ok) return response.blob()
 
   const body = await parseBody(response)
   const isApiFailure = body && typeof body === 'object' && body.success === false
