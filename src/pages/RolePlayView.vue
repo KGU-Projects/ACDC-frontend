@@ -115,7 +115,7 @@
         <button @click="chatOpen = !chatOpen" class="absolute bottom-3 left-3 z-30 h-11 rounded-control border border-white/40 bg-stage/85 px-4 text-[14px] font-medium text-white lg:hidden" :class="chatOpen ? 'hidden' : ''">채팅 열기</button>
         <button v-if="chatOpen" @click="chatOpen = false" class="absolute left-[calc(85%-2.75rem)] top-14 z-30 flex h-11 w-11 items-center justify-center rounded-control bg-stage/85 text-[20px] text-white sm:left-[calc(50%-2.75rem)] lg:hidden" aria-label="채팅 접기">×</button>
 
-        <div class="absolute bottom-3 right-3 z-30 aspect-video w-64 overflow-hidden rounded-card border border-white/60 bg-stageRaised transition-opacity sm:w-[26rem]" :class="chatOpen ? 'max-sm:pointer-events-none max-sm:opacity-0' : ''" data-testid="self-view">
+        <div class="absolute bottom-3 right-3 z-30 aspect-video w-64 overflow-hidden rounded-card border border-white/60 bg-stageRaised transition-opacity sm:w-[min(39rem,42vw)]" :class="chatOpen ? 'max-sm:pointer-events-none max-sm:opacity-0' : ''" data-testid="self-view">
           <video ref="selfVideoRef" autoplay muted playsinline class="h-full w-full -scale-x-100 object-cover"></video>
           <p v-if="withoutDevices" class="absolute inset-0 flex items-center justify-center text-[14px] text-white/75">카메라 없음</p>
           <span class="absolute left-1.5 top-1.5 rounded-chip bg-black/60 px-1.5 py-0.5 text-[12px] text-white">나</span>
@@ -150,6 +150,7 @@ import { EMOTION_LABELS, useFaceEmotion } from '../composables/useFaceEmotion';
 import { useAudioFeatures } from '../composables/useAudioFeatures';
 import { useHeadPose } from '../composables/useHeadPose';
 import { useInterviewRecorder } from '../composables/useInterviewRecorder';
+import { useCounterpartVoice } from '../composables/useCounterpartVoice';
 import { useMediaCapture } from '../composables/useMediaCapture';
 import { useRoute, useRouter } from 'vue-router';
 import { deleteRecording, getSession, sendTurn, startCall as startCallApi, startPrep, submitSession } from '../api/acdc';
@@ -182,13 +183,12 @@ const demoSkip = import.meta.env.VITE_DEMO_SKIP === 'true';
 const PERMISSION_WARNING = '카메라와 마이크 사용을 허용해야 면담을 시작할 수 있습니다.';
 const gateVideoRef = ref(null);
 const selfVideoRef = ref(null);
-const aiSpeaking = ref(false);
+const { speaking: aiSpeaking, speak: speakFor, stop: stopVoice } = useCounterpartVoice(sessionId);
 const { stream: mediaStream, error: mediaError, requesting, start: startMedia, stop: stopMedia } = useMediaCapture();
 const face = useFaceEmotion(sessionId);
 const audio = useAudioFeatures(sessionId);
 const headPose = useHeadPose();
 const recorder = useInterviewRecorder();
-let speakingTimer = null;
 
 // 제출 뒤 녹화본 업로드. Blob은 업로드가 끝나거나 포기할 때까지 들고 있는다(카메라는 제출 직후 끈다).
 // 업로드는 전역 업로드 매니저가 맡아 이 화면을 떠나도 이어진다. 여기서는 그 상태를 읽어 보여 줄 뿐이다.
@@ -212,15 +212,6 @@ const bindStream = async (videoRef) => {
 const checkDevices = async () => {
   await startMedia();
   await bindStream(gateVideoRef);
-};
-
-// AI 응답이 표시되는 동안(글자 수에 비례) 아바타 입을 움직인다.
-const speakFor = (text) => {
-  clearTimeout(speakingTimer);
-  aiSpeaking.value = true;
-  speakingTimer = setTimeout(() => {
-    aiSpeaking.value = false;
-  }, Math.max(1200, (text || '').length * 60));
 };
 
 // 면담 진입의 유일한 경로. 스트림이 없으면 전환하지 않고 권한 요청 상태로 보낸다.
@@ -350,6 +341,7 @@ const startWithoutDevices = () => {
 };
 
 const stopCapture = () => {
+  stopVoice();
   face.dispose();
   headPose.dispose();
   audio.stop();
@@ -377,6 +369,7 @@ const toggleListening = () => {
     recognition?.stop();
     return;
   }
+  stopVoice(); // 상대역 목소리가 내 음성 인식에 섞이지 않게 한다
   recognition = new SpeechRecognition();
   recognition.lang = 'ko-KR';
   recognition.continuous = true;
@@ -406,10 +399,37 @@ const toggleListening = () => {
   }
 };
 
+// A키: 누르고 있는 동안 말하고 떼면 멈춘다. 짧게 누르면 켜지고 한 번 더 누르면 꺼진다.
+// 한글 자판에서도 되도록 글자가 아니라 키 위치(code)로 본다.
+const HOLD_MS = 400;
+let heldSince = 0;
+
+const onTalkKeyDown = (event) => {
+  if (phase.value !== 'call' || submitting.value || event.ctrlKey || event.metaKey || event.altKey) return;
+  const field = event.target.closest?.('input, textarea, [contenteditable="true"]');
+  // 음성으로 채운 글을 키보드만으로 보낼 수 있게, 입력창 밖에서 누른 Enter도 전송한다.
+  if (event.key === 'Enter' && event.target === document.body) return send();
+  if (event.code !== 'KeyA' || !speechSupported || withoutDevices.value) return;
+  if (field) return; // 입력창에 커서가 있으면 그대로 입력한다(한글 자판의 A는 ㅁ)
+  event.preventDefault();
+  if (event.repeat || sending.value) return;
+  heldSince = listening.value ? 0 : Date.now();
+  toggleListening();
+};
+
+const onTalkKeyUp = (event) => {
+  if (event.code !== 'KeyA' || !heldSince) return;
+  const held = Date.now() - heldSince;
+  heldSince = 0;
+  if (held >= HOLD_MS) recognition?.stop();
+};
+
 const send = async () => {
   const text = draft.value.trim();
   if (!text || sending.value || submitting.value) return;
+  document.activeElement?.blur?.(); // 다음 발화를 바로 A키로 시작할 수 있게 입력창에서 빠져나온다
   recognition?.stop();
+  stopVoice();
   sending.value = true;
   errorMessage.value = '';
   try {
@@ -436,6 +456,7 @@ const submit = async () => {
   errorMessage.value = '';
   stopCountdown();
   recognition?.stop();
+  stopVoice();
   try {
     face.stop();
     headPose.stop();
@@ -493,6 +514,8 @@ const skipUpload = async () => {
 };
 
 onMounted(async () => {
+  window.addEventListener('keydown', onTalkKeyDown);
+  window.addEventListener('keyup', onTalkKeyUp);
   try {
     const data = await getSession(sessionId);
     if (data.stage !== 'IN_PROGRESS') {
@@ -528,8 +551,9 @@ onMounted(async () => {
 });
 
 onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onTalkKeyDown);
+  window.removeEventListener('keyup', onTalkKeyUp);
   recognition?.abort();
-  clearTimeout(speakingTimer);
   clearTimeout(expiryRetryTimer);
   mounted = false;
   recorder.discard();

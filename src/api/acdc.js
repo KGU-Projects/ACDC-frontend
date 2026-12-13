@@ -11,6 +11,7 @@ export const saveAnswer = (id, text) => apiPut(`/api/sessions/${id}/answer`, { t
 // inputMode: 'VOICE'(음성 인식 결과를 고치지 않고 전송) | 'TEXT'(직접 입력하거나 고친 경우)
 export const sendTurn = (id, text, inputMode = 'TEXT') =>
   apiPost(`/api/sessions/${id}/turns`, { text, inputMode })
+export const getSpeech = (id, text) => apiPost(`/api/sessions/${id}/speech`, { text }, { asBlob: true })
 export const sendEmotion = (id, payload) => apiPost(`/api/sessions/${id}/emotions`, payload)
 export const sendAudioFeatures = (id, samples) =>
   apiPost(`/api/sessions/${id}/audio-features`, { samples })
