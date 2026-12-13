@@ -26,7 +26,7 @@
       </div>
     </section>
 
-    <p class="mt-4 text-[14px] leading-6 text-muted">권장 환경은 데스크톱 Chrome이며, 역할수행에는 카메라와 마이크가 필요합니다.</p>
+    <p class="mt-4 text-[14px] leading-6 text-muted">권장 환경은 데스크톱 Chrome이며, 역할수행의 표정·음성·시선 분석에는 카메라와 마이크가 필요합니다.</p>
 
     <div class="mt-6">
       <RouterLink to="/tasks" class="inline-flex h-11 items-center gap-1.5 rounded-control btn-2 px-4 text-[14px] font-medium text-ink md:h-10">
@@ -51,7 +51,7 @@ const steps = [
     title: '과제 수행',
     lines: [
       '서류함: 자료를 검토한 뒤 답안을 작성합니다. 답안은 자동으로 저장됩니다.',
-      '역할수행: 과제 숙지 40분 뒤 영상통화 면담 20분이 이어집니다. 카메라와 마이크를 허용해야 면담을 시작할 수 있으며, 면담 영상은 녹화되어 제출 후 서버로 전송되고 시선·표정 분석에 사용됩니다.'
+      '역할수행: 과제 숙지 40분 뒤 영상통화 면담 20분이 이어집니다. 카메라와 마이크를 허용하면 면담 영상이 녹화되어 제출 후 서버로 전송되고 시선·표정 분석에 사용됩니다. 장치가 없으면 채팅만으로 면담할 수 있으며, 이 경우 표정·음성·시선은 분석되지 않습니다.'
     ]
   },
   {
